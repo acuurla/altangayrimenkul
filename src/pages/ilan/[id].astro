@@ -1,0 +1,780 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { PROPERTIES, COMPANY_INFO, type Property } from '../../data/properties';
+
+export function getStaticPaths() {
+	return PROPERTIES.map((prop) => ({
+		params: { id: prop.id },
+		props: { property: prop }
+	}));
+}
+
+interface Props {
+	property: Property;
+}
+
+const { property } = Astro.props;
+
+const formattedPrice = new Intl.NumberFormat('tr-TR').format(property.price) + ' ₺' + (property.status === 'Kiralık' ? ' / ay' : '');
+
+const waMessage = encodeURIComponent(
+	`Merhaba Altan Gayrimenkul, ${property.id} kodlu "${property.title}" (${property.district} / ${property.neighborhood} - Ada: ${property.ada || '-'}, Parsel: ${property.parsel || '-'}) ilanınız hakkında detaylı bilgi ve randevu almak istiyorum.`
+);
+
+const galleryImages = property.gallery && property.gallery.length > 0 ? property.gallery : [property.image];
+const coords = property.coordinates || { lat: 38.332, lng: 26.78 };
+---
+
+<Layout title={`${property.title} | ${COMPANY_INFO.name}`}>
+	<Header />
+
+	<main class="detail-page">
+		<div class="container">
+			<!-- Ekmek Kırıntısı (Breadcrumbs) -->
+			<nav class="breadcrumb">
+				<a href="/">Ana Sayfa</a>
+				<span>&rsaquo;</span>
+				<a href="/#ilanlar">{property.status}</a>
+				<span>&rsaquo;</span>
+				<span>{property.category}</span>
+				<span>&rsaquo;</span>
+				<span>{property.city}</span>
+				<span>&rsaquo;</span>
+				<span>{property.district}</span>
+				<span>&rsaquo;</span>
+				<span class="current">{property.neighborhood}</span>
+			</nav>
+
+			<!-- İlan Başlık ve Üst Bilgisi -->
+			<div class="listing-header">
+				<div class="header-left">
+					<div class="status-tags">
+						<span class={`pill status-${property.status === 'Satılık' ? 'sale' : 'rent'}`}>{property.status}</span>
+						<span class="pill pill-category">{property.category}</span>
+						{property.subCategory && <span class="pill pill-sub">{property.subCategory}</span>}
+					</div>
+					<h1 class="listing-title">{property.title}</h1>
+					<div class="listing-meta">
+						<span>İlan No: <strong>#{property.id}</strong></span>
+						<span class="meta-dot">&bull;</span>
+						<span>İlan Tarihi: {property.created_at || 'Bugün'}</span>
+						<span class="meta-dot">&bull;</span>
+						<span class="location-text">
+							<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+							{property.neighborhood}, {property.district} / {property.city}
+						</span>
+					</div>
+				</div>
+			</div>
+
+			<!-- Ana İçerik Grid (Sol: Galeri, Açıklama, Konum - Sağ: Sahibinden Tarzı Bilgi Tablosu & Danışman Kartı) -->
+			<div class="detail-layout">
+				<!-- Sol Kolon -->
+				<div class="left-col">
+					<!-- Fotoğraf Galerisi -->
+					<div class="gallery-card">
+						<div class="main-image-wrapper">
+							<img id="mainDisplayImage" src={galleryImages[0]} alt={property.title} />
+						</div>
+						{galleryImages.length > 1 && (
+							<div class="thumbnail-strip">
+								{galleryImages.map((img, index) => (
+									<button type="button" class={`thumb-btn ${index === 0 ? 'active' : ''}`} data-src={img}>
+										<img src={img} alt={`Küçük görsel ${index + 1}`} />
+									</button>
+								))}
+							</div>
+						)}
+					</div>
+
+					<!-- İlan Açıklaması -->
+					<div class="content-box">
+						<h2 class="box-title">İlan Açıklaması</h2>
+						<div class="description-text">
+							<p>{property.description}</p>
+						</div>
+					</div>
+
+					<!-- Gayrimenkul Özellikleri (Grid) -->
+					{property.features && property.features.length > 0 && (
+						<div class="content-box">
+							<h2 class="box-title">Öne Çıkan Özellikler</h2>
+							<div class="features-grid">
+								{property.features.map((feature) => (
+									<div class="feature-tag">
+										<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+										<span>{feature}</span>
+									</div>
+								))}
+							</div>
+						</div>
+					)}
+
+					<!-- Konum ve Ada / Parsel Harita Bölümü -->
+					<div class="content-box" id="konum">
+						<div class="box-header-flex">
+							<h2 class="box-title">Konum ve Ada / Parsel Bilgisi</h2>
+							{property.ada && property.parsel && (
+								<div class="ada-parsel-badge">
+									Ada: <strong>{property.ada}</strong> / Parsel: <strong>{property.parsel}</strong>
+								</div>
+							)}
+						</div>
+						<p class="map-note">
+							Taşınmaz Ticareti Mevzuatı uyarınca belirtilen ada/parsel bilgileri Tapu ve Kadastro verileriyle eşleştirilmiştir.
+						</p>
+
+						<!-- İnteraktif Harita (OpenStreetMap) -->
+						<div class="map-wrapper">
+							<iframe
+								width="100%"
+								height="340"
+								frameborder="0"
+								scrolling="no"
+								marginheight="0"
+								marginwidth="0"
+								src={`https://www.openstreetmap.org/export/embed.html?bbox=${coords.lng - 0.01}%2C${coords.lat - 0.008}%2C${coords.lng + 0.01}%2C${coords.lat + 0.008}&layer=mapnik&marker=${coords.lat}%2C${coords.lng}`}
+							></iframe>
+						</div>
+						<div class="map-footer-links">
+							<span>📍 {property.neighborhood}, {property.district} / {property.city}</span>
+							<a
+								href={`https://www.google.com/maps/search/?api=1&query=${coords.lat},${coords.lng}`}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="map-external-link"
+							>
+								Google Haritalar'da Aç &rarr;
+							</a>
+						</div>
+					</div>
+				</div>
+
+				<!-- Sağ Kolon (Sahibinden Tarzı Bilgiler Tablosu & Danışman Kartı) -->
+				<aside class="right-col">
+					<!-- Fiyat Kartı -->
+					<div class="price-box">
+						<div class="price-label">{property.status} Fiyatı</div>
+						<div class="price-value">{formattedPrice}</div>
+					</div>
+
+					<!-- Sahibinden Tarzı İlan Bilgileri Tablosu -->
+					<div class="specs-table-card">
+						<h3 class="specs-card-title">İlan Bilgileri</h3>
+						<table class="specs-table">
+							<tbody>
+								<tr>
+									<th>İlan No</th>
+									<td class="highlight-code">#{property.id}</td>
+								</tr>
+								<tr>
+									<th>İlan Tarihi</th>
+									<td>{property.created_at || '29 Kasım 2026'}</td>
+								</tr>
+								<tr>
+									<th>Emlak Tipi</th>
+									<td>{property.category} {property.subCategory ? `(${property.subCategory})` : ''}</td>
+								</tr>
+								<tr>
+									<th>m² (Brüt)</th>
+									<td><strong>{property.area_m2} m²</strong></td>
+								</tr>
+								{property.area_net_m2 && (
+									<tr>
+										<th>m² (Net)</th>
+										<td>{property.area_net_m2} m²</td>
+									</tr>
+								)}
+								{property.rooms && (
+									<tr>
+										<th>Oda Sayısı</th>
+										<td>{property.rooms}</td>
+									</tr>
+								)}
+								{property.building_age && (
+									<tr>
+										<th>Bina Yaşı</th>
+										<td>{property.building_age}</td>
+									</tr>
+								)}
+								{property.floor && (
+									<tr>
+										<th>Bulunduğu Kat</th>
+										<td>{property.floor}</td>
+									</tr>
+								)}
+								{property.total_floors && (
+									<tr>
+										<th>Kat Sayısı</th>
+										<td>{property.total_floors}</td>
+									</tr>
+								)}
+								{property.heating && (
+									<tr>
+										<th>Isıtma</th>
+										<td>{property.heating}</td>
+									</tr>
+								)}
+								{property.bathrooms !== undefined && (
+									<tr>
+										<th>Banyo Sayısı</th>
+										<td>{property.bathrooms}</td>
+									</tr>
+								)}
+								{property.balcony !== undefined && (
+									<tr>
+										<th>Balkon</th>
+										<td>{property.balcony ? 'Var' : 'Yok'}</td>
+									</tr>
+								)}
+								{property.furnished !== undefined && (
+									<tr>
+										<th>Eşyalı</th>
+										<td>{property.furnished ? 'Evet' : 'Hayır'}</td>
+									</tr>
+								)}
+								{property.using_status && (
+									<tr>
+										<th>Kullanım Durumu</th>
+										<td>{property.using_status}</td>
+									</tr>
+								)}
+								{property.eligible_for_loan !== undefined && (
+									<tr>
+										<th>Krediye Uygunluk</th>
+										<td>{property.eligible_for_loan ? 'Evet' : 'Hayır'}</td>
+									</tr>
+								)}
+								<!-- YASAL & KADASTRO ALANLARI (ÖNEMLİ) -->
+								{property.ada && (
+									<tr class="legal-row">
+										<th>Ada No</th>
+										<td><span class="badge-legal">{property.ada}</span></td>
+									</tr>
+								)}
+								{property.parsel && (
+									<tr class="legal-row">
+										<th>Parsel No</th>
+										<td><span class="badge-legal">{property.parsel}</span></td>
+									</tr>
+								)}
+								{property.energy_class && (
+									<tr>
+										<th>Enerji Kimlik</th>
+										<td><span class={`energy-tag energy-${property.energy_class}`}>{property.energy_class} Sınıfı</span></td>
+									</tr>
+								)}
+								<tr class="legal-row">
+									<th>Yetki Belge No</th>
+									<td><strong>{COMPANY_INFO.licenseNumber}</strong></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+
+					<!-- Danışman İletişim Kartı -->
+					<div class="agent-card">
+						<div class="agent-profile">
+							<div class="agent-avatar">A</div>
+							<div class="agent-info">
+								<h4 class="agent-name">{COMPANY_INFO.agentName}</h4>
+								<span class="agent-title">{COMPANY_INFO.name} Yetkilisi</span>
+								<small class="agent-license">Yetki Belge No: {COMPANY_INFO.licenseNumber}</small>
+							</div>
+						</div>
+
+						<div class="agent-actions">
+							<a
+								href={`https://wa.me/${COMPANY_INFO.whatsapp}?text=${waMessage}`}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="btn-agent btn-whatsapp-lg"
+							>
+								<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.275.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.043.072.043.419-.101.824zM12 2C6.477 2 2 6.477 2 12c0 1.891.524 3.66 1.435 5.176L2 22l4.954-1.399C8.423 21.493 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/></svg>
+								WhatsApp ile Danış
+							</a>
+							<a href={`tel:${COMPANY_INFO.phoneRaw}`} class="btn-agent btn-call-lg">
+								<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+								Hemen Ara: {COMPANY_INFO.phone}
+							</a>
+						</div>
+
+						<div class="security-guarantee">
+							<span>🛡️ Yetkili ve Doğrulanmış İlan Güvencesi</span>
+						</div>
+					</div>
+				</aside>
+			</div>
+		</div>
+	</main>
+
+	<Footer />
+</Layout>
+
+<script>
+	// Fotoğraf Galerisi Değiştirici
+	document.addEventListener('DOMContentLoaded', () => {
+		const mainImg = document.getElementById('mainDisplayImage') as HTMLImageElement;
+		const thumbBtns = document.querySelectorAll<HTMLButtonElement>('.thumb-btn');
+
+		thumbBtns.forEach(btn => {
+			btn.addEventListener('click', () => {
+				thumbBtns.forEach(b => b.classList.remove('active'));
+				btn.classList.add('active');
+				const newSrc = btn.getAttribute('data-src');
+				if (newSrc && mainImg) {
+					mainImg.src = newSrc;
+				}
+			});
+		});
+	});
+</script>
+
+<style>
+	.detail-page {
+		padding: 1.5rem 0 4rem 0;
+		background: #f8fafc;
+	}
+
+	.breadcrumb {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		font-size: 0.8125rem;
+		color: var(--text-muted);
+		margin-bottom: 1.5rem;
+	}
+
+	.breadcrumb a:hover {
+		color: var(--accent);
+	}
+
+	.breadcrumb .current {
+		color: var(--text-dark);
+		font-weight: 600;
+	}
+
+	.listing-header {
+		margin-bottom: 1.75rem;
+	}
+
+	.status-tags {
+		display: flex;
+		gap: 0.5rem;
+		margin-bottom: 0.6rem;
+	}
+
+	.pill {
+		font-size: 0.75rem;
+		font-weight: 700;
+		padding: 0.25rem 0.65rem;
+		border-radius: 6px;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+	}
+
+	.status-sale { background: var(--accent); color: #ffffff; }
+	.status-rent { background: #2563eb; color: #ffffff; }
+	.pill-category { background: var(--primary); color: #ffffff; }
+	.pill-sub { background: #e2e8f0; color: #334155; }
+
+	.listing-title {
+		font-size: 1.75rem;
+		font-weight: 800;
+		color: var(--primary);
+		line-height: 1.3;
+		margin-bottom: 0.5rem;
+		letter-spacing: -0.01em;
+	}
+
+	.listing-meta {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		font-size: 0.875rem;
+		color: var(--text-muted);
+	}
+
+	.meta-dot {
+		color: #cbd5e1;
+	}
+
+	.location-text {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		color: var(--primary-light);
+		font-weight: 600;
+	}
+
+	.detail-layout {
+		display: grid;
+		grid-template-columns: 1fr 380px;
+		gap: 2rem;
+		align-items: flex-start;
+	}
+
+	/* Sol Kolon */
+	.gallery-card {
+		background: #ffffff;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		overflow: hidden;
+		box-shadow: var(--shadow-sm);
+		margin-bottom: 2rem;
+	}
+
+	.main-image-wrapper {
+		width: 100%;
+		height: 460px;
+		background: #0f172a;
+		overflow: hidden;
+	}
+
+	.main-image-wrapper img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: opacity 0.2s ease;
+	}
+
+	.thumbnail-strip {
+		display: flex;
+		gap: 0.75rem;
+		padding: 0.85rem;
+		background: #ffffff;
+		overflow-x: auto;
+		border-top: 1px solid var(--border);
+	}
+
+	.thumb-btn {
+		width: 80px;
+		height: 60px;
+		border-radius: 6px;
+		overflow: hidden;
+		border: 2px solid transparent;
+		background: #f1f5f9;
+		flex-shrink: 0;
+		cursor: pointer;
+		padding: 0;
+	}
+
+	.thumb-btn img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.thumb-btn.active {
+		border-color: var(--accent);
+	}
+
+	.content-box {
+		background: #ffffff;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		padding: 1.75rem;
+		margin-bottom: 2rem;
+		box-shadow: var(--shadow-sm);
+	}
+
+	.box-title {
+		font-size: 1.25rem;
+		font-weight: 800;
+		color: var(--primary);
+		margin-bottom: 1rem;
+		letter-spacing: -0.01em;
+	}
+
+	.box-header-flex {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-bottom: 0.5rem;
+	}
+
+	.ada-parsel-badge {
+		background: #eff6ff;
+		color: #1d4ed8;
+		border: 1px solid #bfdbfe;
+		padding: 0.35rem 0.85rem;
+		border-radius: 9999px;
+		font-size: 0.875rem;
+	}
+
+	.map-note {
+		font-size: 0.8125rem;
+		color: var(--text-muted);
+		margin-bottom: 1rem;
+	}
+
+	.description-text {
+		font-size: 0.95rem;
+		line-height: 1.75;
+		color: #334155;
+	}
+
+	.features-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+		gap: 0.75rem;
+	}
+
+	.feature-tag {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		background: #f8fafc;
+		border: 1px solid #e2e8f0;
+		padding: 0.5rem 0.75rem;
+		border-radius: var(--radius-sm);
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--text-dark);
+	}
+
+	.feature-tag svg {
+		color: #16a34a;
+	}
+
+	.map-wrapper {
+		border-radius: var(--radius-sm);
+		overflow: hidden;
+		border: 1px solid var(--border);
+		margin-bottom: 0.75rem;
+	}
+
+	.map-footer-links {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		font-size: 0.875rem;
+		color: var(--text-muted);
+	}
+
+	.map-external-link {
+		color: var(--accent);
+		font-weight: 700;
+	}
+
+	/* Sağ Kolon */
+	.right-col {
+		position: sticky;
+		top: 90px;
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+	}
+
+	.price-box {
+		background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+		border-radius: var(--radius-md);
+		padding: 1.5rem;
+		color: #ffffff;
+		box-shadow: var(--shadow-md);
+	}
+
+	.price-label {
+		font-size: 0.8125rem;
+		color: #94a3b8;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		margin-bottom: 0.35rem;
+	}
+
+	.price-value {
+		font-size: 1.875rem;
+		font-weight: 800;
+		color: #fbbf24;
+		letter-spacing: -0.02em;
+	}
+
+	.specs-table-card {
+		background: #ffffff;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		padding: 1.25rem;
+		box-shadow: var(--shadow-sm);
+	}
+
+	.specs-card-title {
+		font-size: 1.125rem;
+		font-weight: 800;
+		color: var(--primary);
+		padding-bottom: 0.75rem;
+		border-bottom: 1px solid var(--border);
+		margin-bottom: 0.5rem;
+	}
+
+	.specs-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.875rem;
+	}
+
+	.specs-table th {
+		text-align: left;
+		padding: 0.5rem 0;
+		color: var(--text-muted);
+		font-weight: 500;
+		width: 45%;
+		border-bottom: 1px solid #f1f5f9;
+	}
+
+	.specs-table td {
+		text-align: right;
+		padding: 0.5rem 0;
+		color: var(--text-dark);
+		font-weight: 600;
+		border-bottom: 1px solid #f1f5f9;
+	}
+
+	.highlight-code {
+		color: var(--accent) !important;
+		font-weight: 800 !important;
+	}
+
+	.legal-row th,
+	.legal-row td {
+		background: #fafafa;
+	}
+
+	.badge-legal {
+		background: #fef3c7;
+		color: #b45309;
+		padding: 0.15rem 0.5rem;
+		border-radius: 4px;
+		font-weight: 700;
+	}
+
+	.energy-tag {
+		font-size: 0.75rem;
+		font-weight: 800;
+		padding: 0.15rem 0.5rem;
+		border-radius: 4px;
+		color: #ffffff;
+	}
+
+	.energy-A { background: #16a34a; }
+	.energy-B { background: #65a30d; }
+	.energy-C { background: #ca8a04; }
+
+	/* Danışman Kartı */
+	.agent-card {
+		background: #ffffff;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		padding: 1.5rem;
+		box-shadow: var(--shadow-sm);
+	}
+
+	.agent-profile {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin-bottom: 1.25rem;
+		padding-bottom: 1rem;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.agent-avatar {
+		width: 50px;
+		height: 50px;
+		background: var(--primary);
+		color: #ffffff;
+		border-radius: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-weight: 800;
+		font-size: 1.35rem;
+		border: 2px solid var(--accent);
+		flex-shrink: 0;
+	}
+
+	.agent-name {
+		font-size: 1.05rem;
+		font-weight: 800;
+		color: var(--primary);
+	}
+
+	.agent-title {
+		display: block;
+		font-size: 0.8125rem;
+		color: var(--text-muted);
+		font-weight: 500;
+	}
+
+	.agent-license {
+		display: block;
+		font-size: 0.6875rem;
+		color: var(--accent);
+		font-weight: 700;
+	}
+
+	.agent-actions {
+		display: flex;
+		flex-direction: column;
+		gap: 0.65rem;
+		margin-bottom: 1rem;
+	}
+
+	.btn-agent {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		padding: 0.8rem 1rem;
+		border-radius: var(--radius-sm);
+		font-weight: 700;
+		font-size: 0.9375rem;
+		transition: all 0.2s;
+	}
+
+	.btn-whatsapp-lg {
+		background: #25d366;
+		color: #ffffff;
+	}
+
+	.btn-whatsapp-lg:hover {
+		background: #20ba5a;
+	}
+
+	.btn-call-lg {
+		background: var(--primary);
+		color: #ffffff;
+	}
+
+	.btn-call-lg:hover {
+		background: var(--primary-light);
+	}
+
+	.security-guarantee {
+		text-align: center;
+		font-size: 0.75rem;
+		color: #64748b;
+		padding-top: 0.5rem;
+	}
+
+	@media (max-width: 960px) {
+		.detail-layout {
+			grid-template-columns: 1fr;
+		}
+		.right-col {
+			position: static;
+		}
+		.main-image-wrapper {
+			height: 320px;
+		}
+		.listing-title {
+			font-size: 1.35rem;
+		}
+	}
+</style>

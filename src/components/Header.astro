@@ -31,10 +31,11 @@ import { COMPANY_INFO } from '../data/properties';
 			</a>
 
 			<ul class="nav-links">
-				<li><a href="/" class="nav-link active">Ana Sayfa</a></li>
-				<li><a href="#ilanlar" class="nav-link">Portföy</a></li>
-				<li><a href="#hakkimizda" class="nav-link">Kurumsal</a></li>
-				<li><a href="#iletisim" class="nav-link">İletişim</a></li>
+				<li><a href="/" class="nav-link">Ana Sayfa</a></li>
+				<li><a href="/#ilanlar" class="nav-link">Portföy</a></li>
+				<li><a href="/#hakkimizda" class="nav-link">Kurumsal</a></li>
+				<li><a href="/#iletisim" class="nav-link">İletişim</a></li>
+				<li><a href="/admin" class="nav-link nav-admin-link">⚙️ Yönetim</a></li>
 			</ul>
 
 			<div class="nav-actions">
@@ -182,6 +183,19 @@ import { COMPANY_INFO } from '../data/properties';
 	.nav-link:hover,
 	.nav-link.active {
 		color: var(--accent);
+	}
+
+	.nav-admin-link {
+		color: #64748b;
+		font-size: 0.875rem;
+		padding: 0.2rem 0.5rem;
+		border-radius: 6px;
+		background: #f1f5f9;
+	}
+
+	.nav-admin-link:hover {
+		background: #e2e8f0;
+		color: var(--primary);
 	}
 
 	.nav-actions {

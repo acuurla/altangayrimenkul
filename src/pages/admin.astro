@@ -1,0 +1,913 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { PROPERTIES, COMPANY_INFO } from '../data/properties';
+---
+
+<Layout title={`Yönetim Paneli | ${COMPANY_INFO.name}`}>
+	<Header />
+
+	<div class="admin-wrapper" id="adminApp">
+		<!-- GİRİŞ EKRANI (ŞİFRE KORUMASI) -->
+		<section id="loginScreen" class="login-container">
+			<div class="login-card">
+				<div class="lock-icon">🔒</div>
+				<h2>Yönetici Girişi</h2>
+				<p>Altan Gayrimenkul İlan Yönetim Paneli</p>
+				<form id="loginForm" class="login-form">
+					<div class="input-group">
+						<label for="adminPin">Yönetici PIN / Şifre</label>
+						<input type="password" id="adminPin" placeholder="Şifrenizi girin..." required autocomplete="current-password" />
+						<small class="hint">Varsayılan test şifresi: <strong>1234</strong></small>
+					</div>
+					<div id="loginError" class="alert-error" style="display: none;">Hatalı şifre girdiniz!</div>
+					<button type="submit" class="btn-primary-block">Giriş Yap</button>
+				</form>
+			</div>
+		</section>
+
+		<!-- YÖNETİM PANELİ ANA EKRANI -->
+		<section id="dashboardScreen" class="dashboard-container" style="display: none;">
+			<div class="container">
+				<!-- Üst Bilgi Barı -->
+				<div class="dashboard-header">
+					<div>
+						<span class="badge-role">Yönetici Oturumu</span>
+						<h1 class="dash-title">İlan Yönetim Paneli</h1>
+						<p class="dash-subtitle">Yeni ilan ekleyin, mevcut portföyünüzü düzenleyin veya ada/parsel bilgilerini güncelleyin.</p>
+					</div>
+					<div class="dash-actions">
+						<button type="button" id="btnOpenAddModal" class="btn-add-new">
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+							Yeni İlan Ekle
+						</button>
+						<button type="button" id="btnLogout" class="btn-logout">Çıkış</button>
+					</div>
+				</div>
+
+				<!-- İstatistik Kartları -->
+				<div class="stats-row">
+					<div class="stat-box">
+						<span class="stat-label">Toplam İlan</span>
+						<strong class="stat-val" id="totalCount">0</strong>
+					</div>
+					<div class="stat-box">
+						<span class="stat-label">Satılık Portföy</span>
+						<strong class="stat-val" id="saleCount">0</strong>
+					</div>
+					<div class="stat-box">
+						<span class="stat-label">Kiralık Portföy</span>
+						<strong class="stat-val" id="rentCount">0</strong>
+					</div>
+					<div class="stat-box">
+						<span class="stat-label">Yetki Belge No</span>
+						<strong class="stat-val font-normal">{COMPANY_INFO.licenseNumber}</strong>
+					</div>
+				</div>
+
+				<!-- İlanlar Tablosu -->
+				<div class="table-card">
+					<div class="table-header-flex">
+						<h3>Mevcut İlan Listesi</h3>
+						<button type="button" id="btnExportJson" class="btn-export">
+							📥 Verileri JSON İndir
+						</button>
+					</div>
+
+					<div class="table-responsive">
+						<table class="admin-table">
+							<thead>
+								<tr>
+									<th>İlan No</th>
+									<th>Fotoğraf</th>
+									<th>İlan Başlığı</th>
+									<th>Kategori / Durum</th>
+									<th>Fiyat</th>
+									<th>Ada / Parsel</th>
+									<th>Konum</th>
+									<th>İşlemler</th>
+								</tr>
+							</thead>
+							<tbody id="propertiesTableBody">
+								<!-- JavaScript ile Dinamik Doldurulur -->
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- YENİ İLAN EKLEME MODALI -->
+		<div id="addModal" class="modal-backdrop" style="display: none;">
+			<div class="modal-dialog">
+				<div class="modal-header">
+					<h2>Yeni İlan Ekle</h2>
+					<button type="button" class="btn-close" id="btnCloseAddModal">&times;</button>
+				</div>
+				<form id="newPropertyForm" class="modal-form">
+					<div class="form-grid">
+						<!-- Temel Bilgiler -->
+						<div class="form-group span-2">
+							<label for="propTitle">İlan Başlığı *</label>
+							<input type="text" id="propTitle" placeholder="Örn: Urla İskele'de Denize Sıfır Bahçeli Taş Villa" required />
+						</div>
+
+						<div class="form-group">
+							<label for="propStatus">Durum *</label>
+							<select id="propStatus" required>
+								<option value="Satılık">Satılık</option>
+								<option value="Kiralık">Kiralık</option>
+							</select>
+						</div>
+
+						<div class="form-group">
+							<label for="propCategory">Emlak Türü *</label>
+							<select id="propCategory" required>
+								<option value="Konut">Konut</option>
+								<option value="İş Yeri">İş Yeri</option>
+								<option value="Arsa">Arsa & Arazi</option>
+							</select>
+						</div>
+
+						<div class="form-group">
+							<label for="propSubCategory">Alt Kategori</label>
+							<input type="text" id="propSubCategory" placeholder="Örn: Müstakil Villa, Daire, Dükkan" />
+						</div>
+
+						<div class="form-group">
+							<label for="propPrice">Fiyat (TL) *</label>
+							<input type="number" id="propPrice" placeholder="Örn: 12500000" required />
+						</div>
+
+						<!-- Konum & Yasal Bilgiler (Sahibinden Tarzı) -->
+						<div class="form-group">
+							<label for="propCity">İl *</label>
+							<input type="text" id="propCity" value="İzmir" required />
+						</div>
+
+						<div class="form-group">
+							<label for="propDistrict">İlçe *</label>
+							<input type="text" id="propDistrict" value="Urla" required />
+						</div>
+
+						<div class="form-group">
+							<label for="propNeighborhood">Mahalle *</label>
+							<input type="text" id="propNeighborhood" placeholder="Örn: İskele Mah." required />
+						</div>
+
+						<div class="form-group highlight-input">
+							<label for="propAda">Ada No (Yasal Zorunlu)</label>
+							<input type="text" id="propAda" placeholder="Örn: 412" />
+						</div>
+
+						<div class="form-group highlight-input">
+							<label for="propParsel">Parsel No (Yasal Zorunlu)</label>
+							<input type="text" id="propParsel" placeholder="Örn: 8" />
+						</div>
+
+						<!-- Fiziksel Detaylar -->
+						<div class="form-group">
+							<label for="propArea">Brüt Alan (m²) *</label>
+							<input type="number" id="propArea" placeholder="Örn: 240" required />
+						</div>
+
+						<div class="form-group">
+							<label for="propRooms">Oda Sayısı</label>
+							<input type="text" id="propRooms" placeholder="Örn: 3+1, 4+1" />
+						</div>
+
+						<div class="form-group">
+							<label for="propBuildingAge">Bina Yaşı</label>
+							<input type="text" id="propBuildingAge" placeholder="Örn: 0 (Sıfır), 3" />
+						</div>
+
+						<div class="form-group">
+							<label for="propFloor">Bulunduğu Kat</label>
+							<input type="text" id="propFloor" placeholder="Örn: 2. Kat, Müstakil" />
+						</div>
+
+						<div class="form-group">
+							<label for="propHeating">Isıtma Tipi</label>
+							<input type="text" id="propHeating" placeholder="Örn: Doğalgaz Kombi, Yerden Isıtma" />
+						</div>
+
+						<div class="form-group">
+							<label for="propEnergyClass">Enerji Kimlik Belgesi (EKB)</label>
+							<select id="propEnergyClass">
+								<option value="Belirtilmemiş">Belirtilmemiş</option>
+								<option value="A">A Sınıfı</option>
+								<option value="B">B Sınıfı</option>
+								<option value="C">C Sınıfı</option>
+								<option value="D">D Sınıfı</option>
+							</select>
+						</div>
+
+						<div class="form-group span-2">
+							<label for="propImage">Fotoğraf Bağlantısı (URL) *</label>
+							<input type="url" id="propImage" placeholder="https://images.unsplash.com/..." value="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80" required />
+							<small class="hint">İnternetteki veya fotoğraf sağlayıcınızdaki fotoğraf bağlantısını yapıştırın.</small>
+						</div>
+
+						<div class="form-group span-2">
+							<label for="propDesc">İlan Açıklaması *</label>
+							<textarea id="propDesc" rows="4" placeholder="İlan hakkında detaylı açıklama, konum avantajları, bina özellikleri..." required></textarea>
+						</div>
+
+						<div class="form-group span-2">
+							<label for="propFeatures">Öne Çıkan Özellikler (Virgülle ayırın)</label>
+							<input type="text" id="propFeatures" placeholder="Örn: Yüzme Havuzu, Akıllı Ev, Otopark, Denize Yakın" />
+						</div>
+					</div>
+
+					<div class="modal-footer">
+						<button type="button" class="btn-cancel" id="btnCancelAdd">İptal</button>
+						<button type="submit" class="btn-save">İlanı Kaydet ve Yayınla</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	<Footer />
+</Layout>
+
+<!-- İstemci Tarafı Yönetim Paneli Mantığı (State & LocalStorage) -->
+<script define:vars={{ initialProperties: PROPERTIES }}>
+	const PIN = "1234"; // Varsayılan test PIN kodu
+
+	// State
+	let properties = [];
+
+	// LocalStorage'dan yükle veya başlangıç verilerini al
+	function loadProperties() {
+		const saved = localStorage.getItem('altan_properties');
+		if (saved) {
+			try {
+				properties = JSON.parse(saved);
+			} catch (e) {
+				properties = [...initialProperties];
+			}
+		} else {
+			properties = [...initialProperties];
+			saveProperties();
+		}
+	}
+
+	function saveProperties() {
+		localStorage.setItem('altan_properties', JSON.stringify(properties));
+	}
+
+	// Render
+	function renderTable() {
+		const tbody = document.getElementById('propertiesTableBody');
+		if (!tbody) return;
+
+		// Sayaçları güncelle
+		document.getElementById('totalCount').textContent = properties.length.toString();
+		document.getElementById('saleCount').textContent = properties.filter(p => p.status === 'Satılık').length.toString();
+		document.getElementById('rentCount').textContent = properties.filter(p => p.status === 'Kiralık').length.toString();
+
+		if (properties.length === 0) {
+			tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 2rem;">Henüz kayıtlı ilan bulunmuyor.</td></tr>`;
+			return;
+		}
+
+		tbody.innerHTML = properties.map(p => {
+			const priceFormatted = new Intl.NumberFormat('tr-TR').format(p.price) + ' ₺';
+			return `
+				<tr>
+					<td><strong class="code-pill">#${p.id}</strong></td>
+					<td>
+						<img src="${p.image}" alt="${p.title}" class="table-thumb" />
+					</td>
+					<td>
+						<div class="table-title" title="${p.title}">${p.title}</div>
+					</td>
+					<td>
+						<span class="table-status status-${p.status === 'Satılık' ? 'sale' : 'rent'}">${p.status}</span>
+						<small class="table-category">${p.category}</small>
+					</td>
+					<td><strong>${priceFormatted}</strong></td>
+					<td>
+						${p.ada && p.parsel ? `<span class="badge-ap">${p.ada} / ${p.parsel}</span>` : '<span class="text-muted">-</span>'}
+					</td>
+					<td>${p.neighborhood || ''}, ${p.district || ''}</td>
+					<td>
+						<div class="action-buttons">
+							<a href="/ilan/${p.id}" target="_blank" class="btn-table-view" title="Sitede Gör">👁️</a>
+							<button type="button" class="btn-table-del" data-id="${p.id}" title="İlanı Sil">🗑️</button>
+						</div>
+					</td>
+				</tr>
+			`;
+		}).join('');
+
+		// Silme butonlarına dinleyici bağla
+		tbody.querySelectorAll('.btn-table-del').forEach(btn => {
+			btn.addEventListener('click', (e) => {
+				const id = btn.getAttribute('data-id');
+				if (confirm(`${id} numaralı ilanı silmek istediğinize emin misiniz?`)) {
+					properties = properties.filter(item => item.id !== id);
+					saveProperties();
+					renderTable();
+				}
+			});
+		});
+	}
+
+	// Uygulama Başlangıcı
+	document.addEventListener('DOMContentLoaded', () => {
+		const loginScreen = document.getElementById('loginScreen');
+		const dashboardScreen = document.getElementById('dashboardScreen');
+		const loginForm = document.getElementById('loginForm');
+		const loginError = document.getElementById('loginError');
+		const btnLogout = document.getElementById('btnLogout');
+		const btnOpenAddModal = document.getElementById('btnOpenAddModal');
+		const btnCloseAddModal = document.getElementById('btnCloseAddModal');
+		const btnCancelAdd = document.getElementById('btnCancelAdd');
+		const addModal = document.getElementById('addModal');
+		const newPropertyForm = document.getElementById('newPropertyForm');
+		const btnExportJson = document.getElementById('btnExportJson');
+
+		loadProperties();
+
+		// Giriş Kontrolü
+		if (sessionStorage.getItem('altan_admin_auth') === 'true') {
+			loginScreen.style.display = 'none';
+			dashboardScreen.style.display = 'block';
+			renderTable();
+		}
+
+		loginForm?.addEventListener('submit', (e) => {
+			e.preventDefault();
+			const pinVal = document.getElementById('adminPin').value;
+			if (pinVal === PIN) {
+				sessionStorage.setItem('altan_admin_auth', 'true');
+				loginError.style.display = 'none';
+				loginScreen.style.display = 'none';
+				dashboardScreen.style.display = 'block';
+				renderTable();
+			} else {
+				loginError.style.display = 'block';
+			}
+		});
+
+		btnLogout?.addEventListener('click', () => {
+			sessionStorage.removeItem('altan_admin_auth');
+			dashboardScreen.style.display = 'none';
+			loginScreen.style.display = 'flex';
+		});
+
+		// Modal Yönetimi
+		btnOpenAddModal?.addEventListener('click', () => {
+			addModal.style.display = 'flex';
+		});
+
+		const closeModal = () => {
+			addModal.style.display = 'none';
+			newPropertyForm.reset();
+		};
+
+		btnCloseAddModal?.addEventListener('click', closeModal);
+		btnCancelAdd?.addEventListener('click', closeModal);
+
+		// Yeni İlan Formu Gönderimi
+		newPropertyForm?.addEventListener('submit', (e) => {
+			e.preventDefault();
+
+			const nextIdNumber = properties.length + 101;
+			const newId = `ALT-${nextIdNumber}`;
+
+			const featuresRaw = document.getElementById('propFeatures').value;
+			const featuresList = featuresRaw ? featuresRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+			const newProp = {
+				id: newId,
+				title: document.getElementById('propTitle').value,
+				status: document.getElementById('propStatus').value,
+				category: document.getElementById('propCategory').value,
+				subCategory: document.getElementById('propSubCategory').value || undefined,
+				price: Number(document.getElementById('propPrice').value),
+				city: document.getElementById('propCity').value,
+				district: document.getElementById('propDistrict').value,
+				neighborhood: document.getElementById('propNeighborhood').value,
+				ada: document.getElementById('propAda').value || undefined,
+				parsel: document.getElementById('propParsel').value || undefined,
+				area_m2: Number(document.getElementById('propArea').value),
+				rooms: document.getElementById('propRooms').value || undefined,
+				building_age: document.getElementById('propBuildingAge').value || undefined,
+				floor: document.getElementById('propFloor').value || undefined,
+				heating: document.getElementById('propHeating').value || undefined,
+				energy_class: document.getElementById('propEnergyClass').value,
+				image: document.getElementById('propImage').value,
+				gallery: [document.getElementById('propImage').value],
+				description: document.getElementById('propDesc').value,
+				features: featuresList,
+				coordinates: { lat: 38.332, lng: 26.78 },
+				created_at: new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }),
+				featured: true
+			};
+
+			properties.unshift(newProp);
+			saveProperties();
+			renderTable();
+			closeModal();
+			alert(`Harika! ${newId} numaralı yeni ilan başarıyla eklendi.`);
+		});
+
+		// JSON Export (Yedekleme ve properties.ts için)
+		btnExportJson?.addEventListener('click', () => {
+			const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(properties, null, 2));
+			const downloadAnchor = document.createElement('a');
+			downloadAnchor.setAttribute("href", dataStr);
+			downloadAnchor.setAttribute("download", `altan_gayrimenkul_portfoy_${Date.now()}.json`);
+			document.body.appendChild(downloadAnchor);
+			downloadAnchor.click();
+			downloadAnchor.remove();
+		});
+	});
+</script>
+
+<style>
+	.admin-wrapper {
+		min-height: 80vh;
+		background: #f1f5f9;
+		padding: 2rem 0;
+	}
+
+	/* GİRİŞ EKRANI */
+	.login-container {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 60vh;
+	}
+
+	.login-card {
+		background: #ffffff;
+		border-radius: var(--radius-md);
+		border: 1px solid var(--border);
+		box-shadow: var(--shadow-md);
+		padding: 2.5rem;
+		width: 100%;
+		max-width: 400px;
+		text-align: center;
+	}
+
+	.lock-icon {
+		font-size: 2.5rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.login-card h2 {
+		font-size: 1.5rem;
+		font-weight: 800;
+		color: var(--primary);
+		margin-bottom: 0.25rem;
+	}
+
+	.login-card p {
+		font-size: 0.875rem;
+		color: var(--text-muted);
+		margin-bottom: 1.75rem;
+	}
+
+	.login-form {
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+		text-align: left;
+	}
+
+	.input-group {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+
+	.input-group label {
+		font-size: 0.8125rem;
+		font-weight: 700;
+		color: var(--text-dark);
+	}
+
+	.input-group input {
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		font-size: 1rem;
+		outline: none;
+	}
+
+	.input-group input:focus {
+		border-color: var(--accent);
+	}
+
+	.hint {
+		font-size: 0.75rem;
+		color: var(--text-muted);
+	}
+
+	.alert-error {
+		background: #fee2e2;
+		color: #b91c1c;
+		padding: 0.5rem;
+		border-radius: 6px;
+		font-size: 0.8125rem;
+		text-align: center;
+	}
+
+	.btn-primary-block {
+		background: var(--primary);
+		color: #ffffff;
+		border: none;
+		padding: 0.85rem;
+		border-radius: var(--radius-sm);
+		font-weight: 700;
+		font-size: 0.95rem;
+		cursor: pointer;
+		transition: background 0.2s;
+	}
+
+	.btn-primary-block:hover {
+		background: var(--primary-light);
+	}
+
+	/* DASHBOARD */
+	.dashboard-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 2rem;
+		flex-wrap: wrap;
+		gap: 1rem;
+	}
+
+	.badge-role {
+		display: inline-block;
+		background: #fef3c7;
+		color: #b45309;
+		font-size: 0.75rem;
+		font-weight: 800;
+		padding: 0.2rem 0.6rem;
+		border-radius: 4px;
+		margin-bottom: 0.35rem;
+		text-transform: uppercase;
+	}
+
+	.dash-title {
+		font-size: 1.85rem;
+		font-weight: 800;
+		color: var(--primary);
+	}
+
+	.dash-subtitle {
+		font-size: 0.875rem;
+		color: var(--text-muted);
+	}
+
+	.dash-actions {
+		display: flex;
+		gap: 0.75rem;
+		align-items: center;
+	}
+
+	.btn-add-new {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		background: var(--accent);
+		color: #ffffff;
+		border: none;
+		padding: 0.75rem 1.25rem;
+		border-radius: var(--radius-sm);
+		font-weight: 700;
+		font-size: 0.9375rem;
+		cursor: pointer;
+		transition: background 0.2s;
+	}
+
+	.btn-add-new:hover {
+		background: var(--accent-hover);
+	}
+
+	.btn-logout {
+		background: #ffffff;
+		border: 1px solid var(--border);
+		color: #ef4444;
+		padding: 0.75rem 1rem;
+		border-radius: var(--radius-sm);
+		font-weight: 600;
+		font-size: 0.875rem;
+		cursor: pointer;
+	}
+
+	.btn-logout:hover {
+		background: #fee2e2;
+	}
+
+	/* STATS ROW */
+	.stats-row {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		gap: 1rem;
+		margin-bottom: 2rem;
+	}
+
+	.stat-box {
+		background: #ffffff;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		padding: 1.25rem;
+		display: flex;
+		flex-direction: column;
+		box-shadow: var(--shadow-sm);
+	}
+
+	.stat-label {
+		font-size: 0.8125rem;
+		color: var(--text-muted);
+		font-weight: 600;
+		margin-bottom: 0.35rem;
+	}
+
+	.stat-val {
+		font-size: 1.75rem;
+		font-weight: 800;
+		color: var(--primary);
+	}
+
+	.font-normal {
+		font-size: 1.25rem;
+		color: var(--accent);
+	}
+
+	/* TABLE */
+	.table-card {
+		background: #ffffff;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		padding: 1.5rem;
+		box-shadow: var(--shadow-sm);
+	}
+
+	.table-header-flex {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 1.25rem;
+		padding-bottom: 0.75rem;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.btn-export {
+		background: #f8fafc;
+		border: 1px solid var(--border);
+		padding: 0.4rem 0.85rem;
+		border-radius: 6px;
+		font-size: 0.8125rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.table-responsive {
+		overflow-x: auto;
+	}
+
+	.admin-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.875rem;
+	}
+
+	.admin-table th {
+		text-align: left;
+		padding: 0.75rem 0.5rem;
+		background: #f8fafc;
+		color: var(--text-muted);
+		font-weight: 700;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.admin-table td {
+		padding: 0.75rem 0.5rem;
+		border-bottom: 1px solid #f1f5f9;
+		vertical-align: middle;
+	}
+
+	.code-pill {
+		background: #e2e8f0;
+		color: var(--primary);
+		padding: 0.2rem 0.5rem;
+		border-radius: 4px;
+		font-size: 0.75rem;
+	}
+
+	.table-thumb {
+		width: 50px;
+		height: 38px;
+		object-fit: cover;
+		border-radius: 4px;
+	}
+
+	.table-title {
+		font-weight: 600;
+		color: var(--text-dark);
+		max-width: 260px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.table-status {
+		display: inline-block;
+		font-size: 0.75rem;
+		font-weight: 700;
+		padding: 0.15rem 0.45rem;
+		border-radius: 4px;
+		color: #ffffff;
+	}
+
+	.status-sale { background: var(--accent); }
+	.status-rent { background: #2563eb; }
+
+	.table-category {
+		display: block;
+		font-size: 0.75rem;
+		color: var(--text-muted);
+	}
+
+	.badge-ap {
+		background: #fef3c7;
+		color: #b45309;
+		padding: 0.15rem 0.45rem;
+		border-radius: 4px;
+		font-weight: 700;
+		font-size: 0.8125rem;
+	}
+
+	.action-buttons {
+		display: flex;
+		gap: 0.5rem;
+	}
+
+	.btn-table-view,
+	.btn-table-del {
+		background: #f1f5f9;
+		border: 1px solid var(--border);
+		width: 32px;
+		height: 32px;
+		border-radius: 6px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		font-size: 0.95rem;
+	}
+
+	.btn-table-del:hover {
+		background: #fee2e2;
+		border-color: #fca5a5;
+	}
+
+	/* MODAL */
+	.modal-backdrop {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background: rgba(0, 0, 0, 0.55);
+		backdrop-filter: blur(4px);
+		z-index: 100;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 1rem;
+	}
+
+	.modal-dialog {
+		background: #ffffff;
+		border-radius: var(--radius-md);
+		width: 100%;
+		max-width: 760px;
+		max-height: 90vh;
+		overflow-y: auto;
+		box-shadow: var(--shadow-lg);
+	}
+
+	.modal-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 1.25rem 1.5rem;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.modal-header h2 {
+		font-size: 1.25rem;
+		font-weight: 800;
+		color: var(--primary);
+	}
+
+	.btn-close {
+		background: transparent;
+		border: none;
+		font-size: 1.5rem;
+		cursor: pointer;
+		color: var(--text-muted);
+	}
+
+	.modal-form {
+		padding: 1.5rem;
+	}
+
+	.form-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem;
+	}
+
+	.span-2 {
+		grid-column: span 2;
+	}
+
+	.form-group {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+
+	.form-group label {
+		font-size: 0.8125rem;
+		font-weight: 700;
+		color: var(--text-dark);
+	}
+
+	.form-group input,
+	.form-group select,
+	.form-group textarea {
+		padding: 0.65rem 0.85rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		font-family: inherit;
+		font-size: 0.875rem;
+		outline: none;
+	}
+
+	.form-group input:focus,
+	.form-group select:focus,
+	.form-group textarea:focus {
+		border-color: var(--accent);
+	}
+
+	.highlight-input {
+		background: #fffbeb;
+		padding: 0.5rem;
+		border-radius: var(--radius-sm);
+		border: 1px dashed #fcd34d;
+	}
+
+	.modal-footer {
+		display: flex;
+		justify-content: flex-end;
+		gap: 0.75rem;
+		padding-top: 1.5rem;
+		margin-top: 1.5rem;
+		border-top: 1px solid var(--border);
+	}
+
+	.btn-cancel {
+		background: #f1f5f9;
+		border: 1px solid var(--border);
+		padding: 0.65rem 1.25rem;
+		border-radius: var(--radius-sm);
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.btn-save {
+		background: var(--primary);
+		color: #ffffff;
+		border: none;
+		padding: 0.65rem 1.5rem;
+		border-radius: var(--radius-sm);
+		font-weight: 700;
+		cursor: pointer;
+		transition: background 0.2s;
+	}
+
+	.btn-save:hover {
+		background: var(--accent);
+	}
+
+	@media (max-width: 640px) {
+		.form-grid {
+			grid-template-columns: 1fr;
+		}
+		.span-2 {
+			grid-column: span 1;
+		}
+	}
+</style>
