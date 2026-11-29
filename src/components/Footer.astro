@@ -1,0 +1,274 @@
+---
+import { COMPANY_INFO } from '../data/properties';
+---
+
+<footer class="site-footer" id="iletisim">
+	<div class="container footer-content">
+		<div class="footer-grid">
+			<!-- Şirket Künyesi -->
+			<div class="footer-col brand-col">
+				<div class="footer-brand">
+					<div class="brand-logo">A</div>
+					<div>
+						<h3 class="brand-name">{COMPANY_INFO.name}</h3>
+						<span class="brand-slogan">Emlak & Yatırım Danışmanlığı</span>
+					</div>
+				</div>
+				<p class="brand-desc">
+					Urla ve İzmir bölgesinde yetki belgeli, şeffaf, güvenilir ve mevzuata tam uyumlu emlak danışmanlık hizmeti sunuyoruz.
+				</p>
+				<div class="license-box">
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+					<div>
+						<small>Taşınmaz Ticareti Yetki Belgesi</small>
+						<strong>Belge No: {COMPANY_INFO.licenseNumber}</strong>
+					</div>
+				</div>
+			</div>
+
+			<!-- Hızlı Menü -->
+			<div class="footer-col">
+				<h4 class="col-title">Hızlı Bağlantılar</h4>
+				<ul class="footer-links">
+					<li><a href="/">Ana Sayfa</a></li>
+					<li><a href="#ilanlar">Öne Çıkan İlanlar</a></li>
+					<li><a href="#hakkimizda">Hakkımızda</a></li>
+					<li><a href="#iletisim">İletişim</a></li>
+				</ul>
+			</div>
+
+			<!-- Portföy Kategorileri -->
+			<div class="footer-col">
+				<h4 class="col-title">Portföyümüz</h4>
+				<ul class="footer-links">
+					<li><a href="#ilanlar">Urla Satılık Villa</a></li>
+					<li><a href="#ilanlar">Urla Kiralık Daire</a></li>
+					<li><a href="#ilanlar">İmarlı Arsa & Arazi</a></li>
+					<li><a href="#ilanlar">Ticari Gayrimenkul</a></li>
+				</ul>
+			</div>
+
+			<!-- İletişim Bilgileri -->
+			<div class="footer-col contact-col">
+				<h4 class="col-title">İletişim & Ofis</h4>
+				<ul class="contact-list">
+					<li>
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+						<span>{COMPANY_INFO.address}</span>
+					</li>
+					<li>
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+						<a href={`tel:${COMPANY_INFO.phoneRaw}`}>{COMPANY_INFO.phone}</a>
+					</li>
+					<li>
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+						<span>{COMPANY_INFO.workingHours}</span>
+					</li>
+				</ul>
+				<a href={`https://wa.me/${COMPANY_INFO.whatsapp}?text=Merhaba,%20web%20sitenizden%20ula%C5%9F%C4%B1yorum.`} target="_blank" rel="noopener noreferrer" class="btn-footer-wa">
+					WhatsApp ile Doğrudan Yazın
+				</a>
+			</div>
+		</div>
+
+		<!-- Yasal Bilgilendirme ve Dipnot -->
+		<div class="footer-legal-notice">
+			<p>
+				<strong>Yasal Bilgilendirme:</strong> Web sitemizde yayımlanan tüm taşınmaz ilanları, Taşınmaz Ticareti Hakkında Yönetmelik hükümlerine uygun olarak işletmemizce yetkilendirilmiş mülk sahiplerinin bilgisi dahilinde hazırlanmıştır. Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca sitemiz üzerinden herhangi bir kişisel veri form aracılığıyla toplanmamakta; iletişim doğrudan telefon ve WhatsApp üzerinden gerçekleştirilmektedir.
+			</p>
+		</div>
+
+		<div class="footer-bottom">
+			<p>&copy; {new Date().getFullYear()} {COMPANY_INFO.name}. Tüm hakları saklıdır.</p>
+			<p class="developer-credit">Urla / İzmir Gayrimenkul Portalı</p>
+		</div>
+	</div>
+</footer>
+
+<style>
+	.site-footer {
+		background: #090e17;
+		color: #94a3b8;
+		padding: 4.5rem 0 2rem 0;
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
+		margin-top: auto;
+	}
+
+	.footer-grid {
+		display: grid;
+		grid-template-columns: 2fr 1fr 1.2fr 1.8fr;
+		gap: 3rem;
+		margin-bottom: 3rem;
+	}
+
+	.footer-brand {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin-bottom: 1rem;
+	}
+
+	.brand-logo {
+		width: 40px;
+		height: 40px;
+		background: var(--primary);
+		color: #ffffff;
+		border-radius: 8px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-weight: 800;
+		font-size: 1.35rem;
+		border: 2px solid var(--accent);
+	}
+
+	.brand-name {
+		font-size: 1.25rem;
+		font-weight: 800;
+		color: #ffffff;
+		line-height: 1.1;
+	}
+
+	.brand-slogan {
+		font-size: 0.75rem;
+		color: var(--accent);
+		font-weight: 600;
+	}
+
+	.brand-desc {
+		font-size: 0.875rem;
+		line-height: 1.6;
+		margin-bottom: 1.5rem;
+	}
+
+	.license-box {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		background: rgba(217, 119, 6, 0.1);
+		border: 1px solid rgba(217, 119, 6, 0.3);
+		padding: 0.75rem 1rem;
+		border-radius: var(--radius-sm);
+		color: #ffffff;
+	}
+
+	.license-box svg {
+		color: var(--accent);
+		flex-shrink: 0;
+	}
+
+	.license-box small {
+		display: block;
+		font-size: 0.6875rem;
+		color: #cbd5e1;
+	}
+
+	.license-box strong {
+		font-size: 0.8125rem;
+		color: #fbbf24;
+	}
+
+	.col-title {
+		color: #ffffff;
+		font-size: 1rem;
+		font-weight: 700;
+		margin-bottom: 1.25rem;
+		letter-spacing: -0.01em;
+	}
+
+	.footer-links {
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 0.65rem;
+	}
+
+	.footer-links a {
+		font-size: 0.875rem;
+		color: #94a3b8;
+		transition: color 0.2s;
+	}
+
+	.footer-links a:hover {
+		color: var(--accent);
+	}
+
+	.contact-list {
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		margin-bottom: 1.25rem;
+	}
+
+	.contact-list li {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.6rem;
+		font-size: 0.875rem;
+	}
+
+	.contact-list svg {
+		color: var(--accent);
+		margin-top: 0.15rem;
+		flex-shrink: 0;
+	}
+
+	.contact-list a:hover {
+		color: #ffffff;
+	}
+
+	.btn-footer-wa {
+		display: inline-block;
+		width: 100%;
+		text-align: center;
+		background: #25d366;
+		color: #ffffff;
+		font-size: 0.875rem;
+		font-weight: 700;
+		padding: 0.75rem 1rem;
+		border-radius: var(--radius-sm);
+		transition: background 0.2s;
+	}
+
+	.btn-footer-wa:hover {
+		background: #20ba5a;
+	}
+
+	.footer-legal-notice {
+		background: rgba(255, 255, 255, 0.03);
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: var(--radius-sm);
+		padding: 1rem 1.25rem;
+		margin-bottom: 2rem;
+	}
+
+	.footer-legal-notice p {
+		font-size: 0.75rem;
+		line-height: 1.6;
+		color: #64748b;
+	}
+
+	.footer-legal-notice strong {
+		color: #94a3b8;
+	}
+
+	.footer-bottom {
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
+		padding-top: 1.5rem;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		font-size: 0.8125rem;
+		color: #64748b;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	@media (max-width: 900px) {
+		.footer-grid {
+			grid-template-columns: 1fr;
+			gap: 2rem;
+		}
+	}
+</style>
