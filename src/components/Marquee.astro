@@ -1,0 +1,97 @@
+---
+---
+
+<div class="marquee-wrapper">
+	<div class="marquee-track">
+		<div class="marquee-content">
+			<span>MÜSTAKİL TAŞ VİLLA</span>
+			<span class="star">✦</span>
+			<span>İMARLI PARSEL ARSA</span>
+			<span class="star">✦</span>
+			<span>URLA İSKELE</span>
+			<span class="star">✦</span>
+			<span>KEKLİKTEPE</span>
+			<span class="star">✦</span>
+			<span>DENİZ MANZARASI</span>
+			<span class="star">✦</span>
+			<span>ÇAMLIÇAY</span>
+			<span class="star">✦</span>
+			<span>BAĞ EVİ & ZEYTİNLİK</span>
+			<span class="star">✦</span>
+			<span>DOĞRULANMIŞ ADA & PARSEL</span>
+			<span class="star">✦</span>
+			<span>ALTAN® GAYRİMENKUL</span>
+			<span class="star">✦</span>
+		</div>
+		<!-- Kesintisiz sonsuz döngü için kopya -->
+		<div class="marquee-content" aria-hidden="true">
+			<span>MÜSTAKİL TAŞ VİLLA</span>
+			<span class="star">✦</span>
+			<span>İMARLI PARSEL ARSA</span>
+			<span class="star">✦</span>
+			<span>URLA İSKELE</span>
+			<span class="star">✦</span>
+			<span>KEKLİKTEPE</span>
+			<span class="star">✦</span>
+			<span>DENİZ MANZARASI</span>
+			<span class="star">✦</span>
+			<span>ÇAMLIÇAY</span>
+			<span class="star">✦</span>
+			<span>BAĞ EVİ & ZEYTİNLİK</span>
+			<span class="star">✦</span>
+			<span>DOĞRULANMIŞ ADA & PARSEL</span>
+			<span class="star">✦</span>
+			<span>ALTAN® GAYRİMENKUL</span>
+			<span class="star">✦</span>
+		</div>
+	</div>
+</div>
+
+<style>
+	.marquee-wrapper {
+		background: var(--bg-dark);
+		color: #ffffff;
+		padding: 0.95rem 0;
+		overflow: hidden;
+		white-space: nowrap;
+		display: flex;
+		user-select: none;
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+
+	.marquee-track {
+		display: flex;
+		width: max-content;
+		animation: scrollTicker 32s linear infinite;
+	}
+
+	.marquee-wrapper:hover .marquee-track {
+		animation-play-state: paused;
+	}
+
+	.marquee-content {
+		display: flex;
+		align-items: center;
+		gap: 2.25rem;
+		padding-right: 2.25rem;
+		font-family: var(--font-display);
+		font-size: 0.875rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+	}
+
+	.star {
+		color: var(--accent);
+		font-size: 0.75rem;
+	}
+
+	@keyframes scrollTicker {
+		0% {
+			transform: translateX(0);
+		}
+		100% {
+			transform: translateX(-50%);
+		}
+	}
+</style>

@@ -2,103 +2,186 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
+import Marquee from '../components/Marquee.astro';
 import PropertyCard from '../components/PropertyCard.astro';
 import Footer from '../components/Footer.astro';
 import { PROPERTIES, COMPANY_INFO } from '../data/properties';
 ---
 
-<Layout title="Altan Gayrimenkul | Urla ve İzmir Emlak Danışmanlığı">
+<Layout title="Altan® Gayrimenkul | Urla Seçkin Yaşam Alanları & Yatırım Atölyesi">
 	<Header />
 	
 	<main>
+		<!-- 1. Hero Bölümü (2026 Editorial Giriş) -->
 		<Hero />
 
-		<!-- İlan Vitrini Bölümü -->
-		<section class="section-properties" id="ilanlar">
+		<!-- 2. Kayan Sonsuz Şerit (Marquee - Frame 00:06) -->
+		<Marquee />
+
+		<!-- 3. Mimari Manifesto / Biz Kimiz Bölümü (Frame 00:05) -->
+		<section class="section-manifesto">
+			<div class="container manifesto-flex">
+				<div class="manifesto-badge-col">
+					<span class="manifesto-pill mono-tag">[ BİZ KİMİZ ]</span>
+				</div>
+				<div class="manifesto-text-col">
+					<p class="manifesto-lead">
+						<strong>Altan<sup>®</sup> Gayrimenkul;</strong> Urla'nın tarihi dokusuna, ada/parsel mevzuatına ve imar dinamiklerine derinlemesine hakim; sakin, dürüst ve kalıcı yaşam alanlarını seçkin yatırımcılarla buluşturan bağımsız bir gayrimenkul atölyesidir.
+					</p>
+					<div class="manifesto-sub-stats mono-tag">
+						<span>&bull; YETKİ BELGE NO: {COMPANY_INFO.licenseNumber}</span>
+						<span>&bull; URLA &bull; ÇEŞME &bull; İZMİR</span>
+						<span>&bull; DOĞRULANMIŞ TAPU & KADASTRO</span>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 4. Seçkin Portföy Vitrini (Hairline Grid - Frame 00:07 - 00:08) -->
+		<section class="section-portfolio" id="ilanlar">
 			<div class="container">
-				<div class="section-header">
-					<div class="badge-pill">Güncel Portföy</div>
-					<h2 class="section-title">Öne Çıkan Gayrimenkuller</h2>
-					<p class="section-subtitle">
-						Tüm ilanlarımız yerinde incelenmiş, ada/parsel ve tapu durumu doğrulanmış yetkili portföyümüzdür.
+				<div class="portfolio-header-flex">
+					<div>
+						<span class="section-micro-tag mono-tag">[ PORTFÖY 2026 ]</span>
+						<h2 class="section-main-title">Seçkin Taşınmaz Koleksiyonu</h2>
+					</div>
+					<p class="portfolio-lead-desc">
+						Her biri yerinde incelenmiş, ada/parsel ve mülkiyet durumu doğrulanmış yetkili portföyümüz.
 					</p>
 				</div>
 
-				<!-- Filtre Butonları (Hızlı Seçim) -->
-				<div class="filter-bar">
-					<button class="filter-chip active" data-chip="all">Tümü ({PROPERTIES.length})</button>
-					<button class="filter-chip" data-chip="Satılık">Satılık</button>
-					<button class="filter-chip" data-chip="Kiralık">Kiralık</button>
-					<button class="filter-chip" data-chip="Konut">Konut</button>
-					<button class="filter-chip" data-chip="Arsa">Arsa</button>
-					<button class="filter-chip" data-chip="İş Yeri">İş Yeri</button>
+				<!-- Minimalist Filtre Çipleri -->
+				<div class="portfolio-filter-row mono-tag">
+					<button class="filter-btn active" data-filter="all">TÜMÜ ({PROPERTIES.length})</button>
+					<button class="filter-btn" data-filter="Satılık">SATILIK</button>
+					<button class="filter-btn" data-filter="Kiralık">KİRALIK</button>
+					<button class="filter-btn" data-filter="Konut">MÜSTAKİL VİLLA & KONUT</button>
+					<button class="filter-btn" data-filter="Arsa">İMARLI ARSA</button>
+					<button class="filter-btn" data-filter="İş Yeri">TİCARİ</button>
 				</div>
 
-				<!-- İlan Kartları Izgarası -->
-				<div class="properties-grid" id="propertiesContainer">
+				<!-- İlan Kartları Izgarası (Hairline) -->
+				<div class="cards-grid" id="portfolioCardsGrid">
 					{PROPERTIES.map((property) => (
 						<PropertyCard property={property} />
 					))}
 				</div>
 
-				<div class="portfolio-cta">
-					<p>Aradığınız kriterlere uygun gayrimenkulü bulamadınız mı?</p>
-					<a href={`https://wa.me/${COMPANY_INFO.whatsapp}?text=Merhaba,%20aradıgım%20kriterlerde%20gayrimenkul%20hakkında%20danısmak%20istiyorum.`} target="_blank" rel="noopener noreferrer" class="btn-custom-request">
-						Özel Portföy Talebi İletin
+				<!-- Özel Talep Kutusu -->
+				<div class="custom-request-strip">
+					<div class="request-left">
+						<span class="mono-tag text-muted">ÖZEL PORTFÖY ARAŞTIRMASI</span>
+						<h4>Aradığınız kriterlerde bir gayrimenkul henüz vitrinde değil mi?</h4>
+					</div>
+					<a
+						href={`https://wa.me/${COMPANY_INFO.whatsapp}?text=Merhaba,%20Urla'da%20%C3%B6zel%20kriterlerime%20uygun%20gayrimenkul%20ara%C5%9Ft%C4%B1rmas%C4%B1%20hakk%C4%B1nda%20dan%C4%B1%C5%9Fmak%20istiyorum.`}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="btn-request-wa"
+					>
+						<span>Bize Kriterlerinizi İletin &rarr;</span>
 					</a>
 				</div>
 			</div>
 		</section>
 
-		<!-- Neden Altan Gayrimenkul? (Kurumsal Güven Bölümü) -->
-		<section class="section-about" id="hakkimizda">
-			<div class="container">
-				<div class="about-grid">
-					<div class="about-text">
-						<div class="badge-pill">Kurumsal Güven</div>
-						<h2 class="about-title">Urla'nın Yerel Dinamiklerine Hakim, Şeffaf ve Yetkili Hizmet</h2>
-						<p>
-							Altan Gayrimenkul olarak; gayrimenkul alım, satım ve kiralama süreçlerinde müşterilerimizin haklarını yasal güvence altına alarak profesyonel danışmanlık sunuyoruz.
-						</p>
-						<div class="features-list">
-							<div class="feature-item">
-								<div class="feature-icon">✓</div>
-								<div>
-									<h4>Taşınmaz Ticareti Yetki Belgesi</h4>
-									<p>Ticaret Bakanlığı onaylı yetki belgemiz (No: {COMPANY_INFO.licenseNumber}) ile kanuni mevzuata tam uyum.</p>
-								</div>
+		<!-- 5. Zıt Renkli Koyu Bölüm: "Hizmet Yaklaşımımız" (Frame 00:08 - 00:10) -->
+		<section class="section-approach" id="yaklasimimiz">
+			<div class="container approach-layout">
+				<div class="approach-left">
+					<span class="approach-tag mono-tag">[ HİZMET MODELİMİZ ]</span>
+					<h2 class="approach-title">Şeffaf, Dürüst ve Güvenli Süreç Yönetimi.</h2>
+					<p class="approach-desc">
+						Ege kıyılarında bir mülk edinmek sadece bir satın alma değil, bir yaşam tarzı ve finansal gelecek kararıdır. Süreci 4 adımda güvenceye alıyoruz.
+					</p>
+
+					<!-- Numaralı Süreç Listesi (Video Frame 00:09) -->
+					<div class="process-list">
+						<div class="process-item">
+							<span class="process-num mono-tag">01</span>
+							<div class="process-content">
+								<h3>Portföy & Lokasyon Ekspertizi</h3>
+								<p>Bölge rayiçleri, zemin yapısı, ulaşım hatları ve gelecekteki değer artış potansiyeli titizlikle analiz edilir.</p>
 							</div>
-							<div class="feature-item">
-								<div class="feature-icon">✓</div>
-								<div>
-									<h4>Ada / Parsel ve İmar Doğrulaması</h4>
-									<p>Tüm arsa ve mülklerde belediye ve tapu sorgulaması yapılarak şeffaf bilgi verilir.</p>
-								</div>
+						</div>
+
+						<div class="process-item">
+							<span class="process-num mono-tag">02</span>
+							<div class="process-content">
+								<h3>Tapu, Ada / Parsel & İmar Doğrulaması</h3>
+								<p>Mülkün kadastro sınırları, belediye imar durumu, sit dereceleri ve takyidat kayıtları resmi kurumlardan incelenir.</p>
 							</div>
-							<div class="feature-item">
-								<div class="feature-icon">✓</div>
-								<div>
-									<h4>Ekspertiz ve Doğru Fiyat Analizi</h4>
-									<p>Bölge piyasa rayiçlerini detaylı analiz ederek en doğru yatırım kararlarını destekliyoruz.</p>
-								</div>
+						</div>
+
+						<div class="process-item">
+							<span class="process-num mono-tag">03</span>
+							<div class="process-content">
+								<h3>Hukuki Güvence & Yönetmelik Uyumu</h3>
+								<p>Taşınmaz Ticareti Hakkında Yönetmelik ve EİDS esaslarına uygun resmi sözleşmelerle tarafların hakları korunur.</p>
+							</div>
+						</div>
+
+						<div class="process-item">
+							<span class="process-num mono-tag">04</span>
+							<div class="process-content">
+								<h3>Tapu Devri & Kesintisiz Destek</h3>
+								<p>Tapu müdürlüğündeki resmi işlemlerden anahtar teslimine ve abonelik süreçlerine kadar yanınızdayız.</p>
 							</div>
 						</div>
 					</div>
+				</div>
 
-					<div class="about-card">
-						<div class="card-inner-box">
-							<h3>Mülkünüzü Birlikte Değerlendirelim</h3>
-							<p>Urla ve çevresindeki gayrimenkulünüzü değerinde satmak veya kiralamak istiyorsanız hemen bizimle iletişime geçin.</p>
-							<div class="card-phone-highlight">
-								<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-								<div>
-									<small>Telefonla Danışın</small>
-									<a href={`tel:${COMPANY_INFO.phoneRaw}`}>{COMPANY_INFO.phone}</a>
-								</div>
-							</div>
-							<a href={`https://wa.me/${COMPANY_INFO.whatsapp}?text=Merhaba,%20portfoyume%20mulk%20eklemek%20/ekspertiz%20almak%20istiyorum.`} target="_blank" rel="noopener noreferrer" class="btn-wa-full">
-								WhatsApp ile Mesaj Gönderin
-							</a>
+				<!-- Sağ Taraf: Büyük Mimari Görsel (Frame 00:09) -->
+				<div class="approach-right">
+					<div class="approach-image-box">
+						<img
+							src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80"
+							alt="Urla Mimari Tasarım"
+						/>
+						<div class="image-caption mono-tag">
+							<span>URLA &bull; MİMARİ YAŞAM ALANLARI</span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 6. Müşteri Değerlendirmeleri / Güven Izgarası (Frame 00:11) -->
+		<section class="section-testimonials" id="hakkimizda">
+			<div class="container">
+				<div class="testimonials-header">
+					<span class="mono-tag text-muted">[ DEĞERLENDİRMELER ]</span>
+					<h2 class="testimonials-title">Danışanlarımızın Gözünden Altan Gayrimenkul</h2>
+				</div>
+
+				<div class="testimonials-bento-grid">
+					<div class="testimonial-cell">
+						<div class="review-stars">★★★★★</div>
+						<p class="review-text">
+							"Urla İskele'deki villa arayışımızda ada/parsel sorgusundan belediye imar kayıtlarına kadar tüm süreci olağanüstü şeffaf yönettiler. Altan Bey'in bölge bilgisi güven verici."
+						</p>
+						<div class="reviewer-meta mono-tag">
+							<strong>Dr. Levent K.</strong> &bull; Villa Alıcısı, Urla İskele
+						</div>
+					</div>
+
+					<div class="testimonial-cell">
+						<div class="review-stars">★★★★★</div>
+						<p class="review-text">
+							"Kekliktepe mevkiindeki imarlı arsa alımımızda doğru fiyat ekspertizi ve tapu sürecindeki profesyonellikleri sayesinde hiç tereddüt etmeden yatırımımızı tamamladık."
+						</p>
+						<div class="reviewer-meta mono-tag">
+							<strong>Selin & Murat T.</strong> &bull; Arsa Yatırımcısı, Kekliktepe
+						</div>
+					</div>
+
+					<div class="testimonial-cell">
+						<div class="review-stars">★★★★★</div>
+						<p class="review-text">
+							"Yetki belgeli bir ofisle çalışmanın rahatlığını ilk günden hissettik. Gerek WhatsApp üzerinden hızlı iletişimleri gerekse resmi evrak titizlikleri kusursuzdu."
+						</p>
+						<div class="reviewer-meta mono-tag">
+							<strong>Emre A.</strong> &bull; Mülk Sahibi, Urla Çamlıçay
 						</div>
 					</div>
 				</div>
@@ -110,23 +193,22 @@ import { PROPERTIES, COMPANY_INFO } from '../data/properties';
 </Layout>
 
 <script>
-	// İstemci tarafı dinamik kategori/durum filtreleme
+	// İstemci tarafı dinamik portföy filtreleme & arama
 	document.addEventListener('DOMContentLoaded', () => {
-		const chips = document.querySelectorAll<HTMLButtonElement>('.filter-chip');
-		const cards = document.querySelectorAll<HTMLElement>('.property-card');
-		const heroTabs = document.querySelectorAll<HTMLButtonElement>('.tab-btn');
-		const locationInput = document.getElementById('location') as HTMLInputElement;
-		const categorySelect = document.getElementById('category') as HTMLSelectElement;
-		const btnSearch = document.getElementById('btnFilterTrigger') as HTMLButtonElement;
+		const filterBtns = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+		const cards = document.querySelectorAll<HTMLElement>('.architectural-card');
+		const heroSearchInput = document.getElementById('heroSearchInput') as HTMLInputElement;
+		const heroCategorySelect = document.getElementById('heroCategorySelect') as HTMLSelectElement;
+		const btnHeroSearch = document.getElementById('btnHeroSearch') as HTMLButtonElement;
 
-		function applyFilter(selected: string) {
+		function filterProperties(key: string) {
 			cards.forEach(card => {
 				const cat = card.getAttribute('data-category') || '';
 				const status = card.getAttribute('data-status') || '';
 
-				if (selected === 'all' || selected === 'Tümü') {
+				if (key === 'all' || key === 'TÜMÜ') {
 					card.style.display = 'flex';
-				} else if (selected === cat || selected === status) {
+				} else if (key === cat || key === status) {
 					card.style.display = 'flex';
 				} else {
 					card.style.display = 'none';
@@ -134,37 +216,27 @@ import { PROPERTIES, COMPANY_INFO } from '../data/properties';
 			});
 		}
 
-		chips.forEach(chip => {
-			chip.addEventListener('click', () => {
-				chips.forEach(c => c.classList.remove('active'));
-				chip.classList.add('active');
-				const val = chip.getAttribute('data-chip') || 'all';
-				applyFilter(val);
+		filterBtns.forEach(btn => {
+			btn.addEventListener('click', () => {
+				filterBtns.forEach(b => b.classList.remove('active'));
+				btn.classList.add('active');
+				const filter = btn.getAttribute('data-filter') || 'all';
+				filterProperties(filter);
 			});
 		});
 
-		heroTabs.forEach(tab => {
-			tab.addEventListener('click', () => {
-				heroTabs.forEach(t => t.classList.remove('active'));
-				tab.classList.add('active');
-				const filter = tab.getAttribute('data-filter') || 'all';
-				applyFilter(filter);
-				document.getElementById('ilanlar')?.scrollIntoView({ behavior: 'smooth' });
-			});
-		});
-
-		btnSearch?.addEventListener('click', () => {
-			const loc = locationInput?.value.toLowerCase().trim() || '';
-			const cat = categorySelect?.value || '';
+		btnHeroSearch?.addEventListener('click', () => {
+			const query = heroSearchInput?.value.toLowerCase().trim() || '';
+			const cat = heroCategorySelect?.value || '';
 
 			cards.forEach(card => {
 				const text = card.textContent?.toLowerCase() || '';
 				const cardCat = card.getAttribute('data-category') || '';
 
-				const matchesLoc = !loc || text.includes(loc);
+				const matchesText = !query || text.includes(query);
 				const matchesCat = !cat || cardCat === cat;
 
-				if (matchesLoc && matchesCat) {
+				if (matchesText && matchesCat) {
 					card.style.display = 'flex';
 				} else {
 					card.style.display = 'none';
@@ -177,253 +249,337 @@ import { PROPERTIES, COMPANY_INFO } from '../data/properties';
 </script>
 
 <style>
-	.section-properties {
-		padding: 4rem 0;
-	}
-
-	.section-header {
-		text-align: center;
-		margin-bottom: 2rem;
-	}
-
-	.badge-pill {
-		display: inline-block;
-		background: #eff6ff;
-		color: #2563eb;
-		font-size: 0.8125rem;
-		font-weight: 700;
-		padding: 0.3rem 0.85rem;
-		border-radius: 9999px;
-		margin-bottom: 0.75rem;
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
-	}
-
-	.section-title {
-		font-size: 2.25rem;
-		font-weight: 800;
-		color: var(--primary);
-		margin-bottom: 0.75rem;
-		letter-spacing: -0.02em;
-	}
-
-	.section-subtitle {
-		font-size: 1rem;
-		color: var(--text-muted);
-		max-width: 600px;
-		margin: 0 auto;
-		line-height: 1.6;
-	}
-
-	.filter-bar {
-		display: flex;
-		justify-content: center;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-bottom: 2.5rem;
-	}
-
-	.filter-chip {
-		background: #ffffff;
-		border: 1px solid var(--border);
-		padding: 0.5rem 1.15rem;
-		border-radius: 9999px;
-		font-size: 0.875rem;
-		font-weight: 600;
-		color: var(--text-body);
-		transition: all 0.2s;
-	}
-
-	.filter-chip:hover {
-		border-color: var(--primary);
-		color: var(--primary);
-	}
-
-	.filter-chip.active {
-		background: var(--primary);
-		color: #ffffff;
-		border-color: var(--primary);
-	}
-
-	.properties-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-		gap: 2rem;
-		margin-bottom: 3rem;
-	}
-
-	.portfolio-cta {
-		text-align: center;
-		background: #ffffff;
-		border: 1px dashed var(--border);
-		padding: 2rem;
-		border-radius: var(--radius-md);
-		max-width: 680px;
-		margin: 0 auto;
-	}
-
-	.portfolio-cta p {
-		font-size: 1rem;
-		font-weight: 600;
-		color: var(--text-dark);
-		margin-bottom: 1rem;
-	}
-
-	.btn-custom-request {
-		display: inline-block;
-		background: var(--primary);
-		color: #ffffff;
-		padding: 0.75rem 1.5rem;
-		border-radius: var(--radius-sm);
-		font-size: 0.9375rem;
-		font-weight: 700;
-		transition: background 0.2s;
-	}
-
-	.btn-custom-request:hover {
-		background: var(--primary-light);
-	}
-
-	/* Hakkımızda / Güven Bölümü */
-	.section-about {
-		background: #ffffff;
+	/* 3. MANIFESTO */
+	.section-manifesto {
 		padding: 5rem 0;
-		border-top: 1px solid var(--border);
+		border-bottom: 1px solid var(--hairline);
+		background: #ffffff;
 	}
 
-	.about-grid {
+	.manifesto-flex {
 		display: grid;
-		grid-template-columns: 1.3fr 1fr;
-		gap: 4rem;
-		align-items: center;
-	}
-
-	.about-title {
-		font-size: 2rem;
-		font-weight: 800;
-		color: var(--primary);
-		line-height: 1.25;
-		margin-bottom: 1rem;
-		letter-spacing: -0.02em;
-	}
-
-	.about-text > p {
-		font-size: 1rem;
-		line-height: 1.7;
-		color: var(--text-muted);
-		margin-bottom: 2rem;
-	}
-
-	.features-list {
-		display: flex;
-		flex-direction: column;
-		gap: 1.5rem;
-	}
-
-	.feature-item {
-		display: flex;
-		gap: 1rem;
+		grid-template-columns: 220px 1fr;
+		gap: 3rem;
 		align-items: flex-start;
 	}
 
-	.feature-icon {
-		width: 32px;
-		height: 32px;
-		background: rgba(217, 119, 6, 0.15);
-		color: var(--accent);
-		border-radius: 50%;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-weight: 800;
-		flex-shrink: 0;
+	.manifesto-pill {
+		display: inline-block;
+		border: 1px solid var(--hairline);
+		padding: 0.35rem 0.75rem;
+		border-radius: 9999px;
+		color: var(--accent-dark);
+		font-weight: 700;
 	}
 
-	.feature-item h4 {
+	.manifesto-lead {
+		font-family: var(--font-display);
+		font-size: 2.25rem;
+		font-weight: 700;
+		line-height: 1.3;
+		letter-spacing: -0.025em;
+		color: var(--text-dark);
+		margin-bottom: 1.75rem;
+	}
+
+	.manifesto-lead strong {
+		color: var(--accent-dark);
+	}
+
+	.manifesto-sub-stats {
+		display: flex;
+		gap: 1.5rem;
+		color: var(--text-muted);
+		flex-wrap: wrap;
+		font-size: 0.75rem;
+	}
+
+	/* 4. PORTFOLIO */
+	.section-portfolio {
+		padding: 5.5rem 0;
+		border-bottom: 1px solid var(--hairline);
+	}
+
+	.portfolio-header-flex {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-end;
+		margin-bottom: 2.5rem;
+		flex-wrap: wrap;
+		gap: 1.5rem;
+	}
+
+	.section-micro-tag {
+		color: var(--accent-dark);
+		display: block;
+		margin-bottom: 0.5rem;
+	}
+
+	.section-main-title {
+		font-family: var(--font-display);
+		font-size: 2.5rem;
+		font-weight: 800;
+		letter-spacing: -0.03em;
+		color: var(--text-dark);
+	}
+
+	.portfolio-lead-desc {
 		font-size: 1rem;
+		color: var(--text-muted);
+		max-width: 480px;
+		line-height: 1.6;
+	}
+
+	.portfolio-filter-row {
+		display: flex;
+		gap: 0.5rem;
+		margin-bottom: 2.5rem;
+		flex-wrap: wrap;
+		border-bottom: 1px solid var(--hairline);
+		padding-bottom: 1rem;
+	}
+
+	.filter-btn {
+		background: transparent;
+		border: 1px solid transparent;
+		padding: 0.45rem 1rem;
+		border-radius: var(--radius-sm);
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: var(--text-muted);
+		transition: all 0.2s;
+	}
+
+	.filter-btn:hover {
+		color: var(--text-dark);
+		border-color: var(--hairline);
+	}
+
+	.filter-btn.active {
+		background: var(--text-dark);
+		color: #ffffff;
+		border-color: var(--text-dark);
+	}
+
+	.cards-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+		gap: 2rem;
+		margin-bottom: 3.5rem;
+	}
+
+	.custom-request-strip {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		background: #ffffff;
+		border: 1px solid var(--hairline);
+		padding: 2rem 2.5rem;
+		border-radius: var(--radius-sm);
+		flex-wrap: wrap;
+		gap: 1.5rem;
+	}
+
+	.request-left h4 {
+		font-size: 1.15rem;
 		font-weight: 700;
 		color: var(--text-dark);
-		margin-bottom: 0.25rem;
+		margin-top: 0.25rem;
 	}
 
-	.feature-item p {
-		font-size: 0.875rem;
-		color: var(--text-muted);
-		line-height: 1.5;
-	}
-
-	.about-card {
-		background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
-		border-radius: var(--radius-lg);
-		padding: 2.5rem;
+	.btn-request-wa {
+		background: var(--text-dark);
 		color: #ffffff;
-		box-shadow: var(--shadow-lg);
-	}
-
-	.about-card h3 {
-		font-size: 1.5rem;
-		font-weight: 800;
-		margin-bottom: 0.75rem;
-		color: #ffffff;
-	}
-
-	.about-card p {
-		font-size: 0.9375rem;
-		color: #94a3b8;
-		line-height: 1.6;
-		margin-bottom: 2rem;
-	}
-
-	.card-phone-highlight {
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-		background: rgba(255, 255, 255, 0.06);
-		padding: 1rem 1.25rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid rgba(255, 255, 255, 0.1);
-		margin-bottom: 1.25rem;
-	}
-
-	.card-phone-highlight svg {
-		color: var(--accent);
-	}
-
-	.card-phone-highlight small {
-		display: block;
-		font-size: 0.75rem;
-		color: #94a3b8;
-	}
-
-	.card-phone-highlight a {
-		font-size: 1.125rem;
-		font-weight: 800;
-		color: #ffffff;
-	}
-
-	.btn-wa-full {
-		display: block;
-		text-align: center;
-		background: #25d366;
-		color: #ffffff;
+		padding: 0.75rem 1.5rem;
+		border-radius: 9999px;
 		font-weight: 700;
-		font-size: 0.9375rem;
-		padding: 0.85rem;
-		border-radius: var(--radius-sm);
+		font-size: 0.875rem;
 		transition: background 0.2s;
 	}
 
-	.btn-wa-full:hover {
-		background: #20ba5a;
+	.btn-request-wa:hover {
+		background: var(--accent);
 	}
 
-	@media (max-width: 900px) {
-		.about-grid {
+	/* 5. APPROACH (DARK OBSIDIAN - Video Frame 00:08) */
+	.section-approach {
+		background: var(--bg-dark);
+		color: #ffffff;
+		padding: 6rem 0;
+	}
+
+	.approach-layout {
+		display: grid;
+		grid-template-columns: 1.25fr 1fr;
+		gap: 4.5rem;
+		align-items: center;
+	}
+
+	.approach-tag {
+		color: var(--accent);
+		display: block;
+		margin-bottom: 0.75rem;
+	}
+
+	.approach-title {
+		font-family: var(--font-display);
+		font-size: 2.75rem;
+		font-weight: 800;
+		letter-spacing: -0.03em;
+		color: #ffffff;
+		line-height: 1.15;
+		margin-bottom: 1.25rem;
+	}
+
+	.approach-desc {
+		font-size: 1.05rem;
+		line-height: 1.65;
+		color: #94a3b8;
+		margin-bottom: 3rem;
+		max-width: 580px;
+	}
+
+	.process-list {
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+	}
+
+	.process-item {
+		display: flex;
+		gap: 1.75rem;
+		border-top: 1px solid var(--hairline-dark);
+		padding-top: 1.5rem;
+	}
+
+	.process-num {
+		font-size: 1.15rem;
+		color: var(--accent);
+		font-weight: 700;
+		flex-shrink: 0;
+	}
+
+	.process-content h3 {
+		font-size: 1.15rem;
+		font-weight: 700;
+		color: #ffffff;
+		margin-bottom: 0.45rem;
+	}
+
+	.process-content p {
+		font-size: 0.875rem;
+		color: #94a3b8;
+		line-height: 1.6;
+	}
+
+	.approach-image-box {
+		position: relative;
+		border: 1px solid var(--hairline-dark);
+		padding: 10px;
+		background: var(--bg-dark-surface);
+		border-radius: var(--radius-sm);
+	}
+
+	.approach-image-box img {
+		width: 100%;
+		height: 520px;
+		object-fit: cover;
+		border-radius: var(--radius-sm);
+	}
+
+	.image-caption {
+		position: absolute;
+		bottom: 24px;
+		left: 24px;
+		background: rgba(12, 13, 14, 0.85);
+		color: #ffffff;
+		padding: 0.5rem 1rem;
+		border-radius: 2px;
+		border: 1px solid rgba(255, 255, 255, 0.1);
+	}
+
+	/* 6. TESTIMONIALS (Bento Grid - Frame 00:11) */
+	.section-testimonials {
+		padding: 6rem 0;
+		background: var(--bg-main);
+		border-bottom: 1px solid var(--hairline);
+	}
+
+	.testimonials-header {
+		margin-bottom: 3rem;
+	}
+
+	.testimonials-title {
+		font-family: var(--font-display);
+		font-size: 2.25rem;
+		font-weight: 800;
+		letter-spacing: -0.025em;
+		color: var(--text-dark);
+		margin-top: 0.5rem;
+	}
+
+	.testimonials-bento-grid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1.5rem;
+	}
+
+	.testimonial-cell {
+		background: #ffffff;
+		border: 1px solid var(--hairline);
+		padding: 2.25rem;
+		border-radius: var(--radius-sm);
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+	}
+
+	.review-stars {
+		color: var(--accent);
+		font-size: 1rem;
+		margin-bottom: 1.25rem;
+		letter-spacing: 2px;
+	}
+
+	.review-text {
+		font-size: 0.95rem;
+		line-height: 1.7;
+		color: #334155;
+		margin-bottom: 2rem;
+		font-style: italic;
+	}
+
+	.reviewer-meta {
+		font-size: 0.75rem;
+		color: var(--text-muted);
+		border-top: 1px solid var(--hairline);
+		padding-top: 1rem;
+	}
+
+	.reviewer-meta strong {
+		color: var(--text-dark);
+	}
+
+	@media (max-width: 960px) {
+		.manifesto-flex {
 			grid-template-columns: 1fr;
-			gap: 2.5rem;
+			gap: 1.5rem;
 		}
-		.section-title {
+		.manifesto-lead {
 			font-size: 1.75rem;
+		}
+		.approach-layout {
+			grid-template-columns: 1fr;
+			gap: 3rem;
+		}
+		.approach-title {
+			font-size: 2.15rem;
+		}
+		.approach-image-box img {
+			height: 320px;
+		}
+		.testimonials-bento-grid {
+			grid-template-columns: 1fr;
 		}
 	}
 </style>

@@ -8,77 +8,78 @@ interface Props {
 
 const { property } = Astro.props;
 
-// Fiyatı Türkçe para formatında gösterme
 const formattedPrice = new Intl.NumberFormat('tr-TR').format(property.price) + ' ₺' + (property.status === 'Kiralık' ? ' / ay' : '');
 
-// WhatsApp mesaj metni
-const waMessage = encodeURIComponent(`Merhaba Altan Gayrimenkul, ${property.id} kodlu "${property.title}" ilanınız hakkında detaylı bilgi almak istiyorum.`);
+const waMessage = encodeURIComponent(
+	`Merhaba Altan Gayrimenkul, #${property.id} kodlu "${property.title}" (${property.neighborhood}, Ada: ${property.ada || '-'}, Parsel: ${property.parsel || '-'}) ilanınız hakkında bilgi almak istiyorum.`
+);
 ---
 
-<article class="property-card" data-category={property.category} data-status={property.status}>
-	<div class="card-media">
-		<a href={`/ilan/${property.id}`} class="media-link">
+<article class="architectural-card" data-category={property.category} data-status={property.status}>
+	<!-- Görsel Alanı -->
+	<div class="card-visual">
+		<a href={`/ilan/${property.id}`} class="visual-link">
 			<img src={property.image} alt={property.title} loading="lazy" />
 		</a>
-		<div class="card-badges">
-			<span class={`badge status-badge ${property.status === 'Satılık' ? 'badge-for-sale' : 'badge-for-rent'}`}>
+		<div class="visual-tags">
+			<span class={`status-chip ${property.status === 'Satılık' ? 'chip-sale' : 'chip-rent'}`}>
 				{property.status}
 			</span>
-			<span class="badge category-badge">
-				{property.category}
+			<span class="category-chip mono-tag">
+				{property.subCategory || property.category}
 			</span>
 		</div>
-		<div class="property-id-pill">
-			İlan No: #{property.id}
-		</div>
+		<div class="id-tag mono-tag">#{property.id}</div>
 	</div>
 
-	<div class="card-body">
-		<div class="card-price">{formattedPrice}</div>
-		<h3 class="card-title" title={property.title}>
-			<a href={`/ilan/${property.id}`}>{property.title}</a>
-		</h3>
-
-		<div class="card-location">
-			<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+	<!-- Bilgi ve Tipografi Alanı -->
+	<div class="card-info">
+		<div class="location-line mono-tag">
 			<span>{property.neighborhood}, {property.district} / {property.city}</span>
 		</div>
 
-		<!-- Yasal & Teknik Detaylar (Yönetmelik Uyumu) -->
-		<div class="specs-grid">
-			<div class="spec-item">
-				<span class="spec-label">Alan</span>
-				<span class="spec-value">{property.area_m2} m²</span>
+		<h3 class="card-title">
+			<a href={`/ilan/${property.id}`}>{property.title}</a>
+		</h3>
+
+		<!-- Monospace Teknik Şerit (Mevzuat & Mimari Detay) -->
+		<div class="spec-strip mono-tag">
+			<div class="spec-cell">
+				<span class="spec-name">ALAN</span>
+				<strong class="spec-val">{property.area_m2} M²</strong>
 			</div>
 			{property.rooms && (
-				<div class="spec-item">
-					<span class="spec-label">Oda</span>
-					<span class="spec-value">{property.rooms}</span>
+				<div class="spec-cell">
+					<span class="spec-name">ODA</span>
+					<strong class="spec-val">{property.rooms}</strong>
 				</div>
 			)}
 			{property.ada && property.parsel && (
-				<div class="spec-item">
-					<span class="spec-label">Ada / Parsel</span>
-					<span class="spec-value">{property.ada} / {property.parsel}</span>
-				</div>
-			)}
-			{property.energy_class && property.energy_class !== 'Belirtilmemiş' && (
-				<div class="spec-item">
-					<span class="spec-label">Enerji Sınıfı</span>
-					<span class={`energy-tag energy-${property.energy_class}`}>{property.energy_class}</span>
+				<div class="spec-cell highlight-cell">
+					<span class="spec-name">ADA / PARSEL</span>
+					<strong class="spec-val">{property.ada} / {property.parsel}</strong>
 				</div>
 			)}
 		</div>
 
-		<div class="card-footer">
-			<div class="legal-info">
-				<span>Yetki No: <strong>{COMPANY_INFO.licenseNumber}</strong></span>
+		<!-- Fiyat ve Eylemler -->
+		<div class="card-bottom">
+			<div class="price-wrap">
+				<span class="price-val">{formattedPrice}</span>
 			</div>
-			<div class="card-actions">
-				<a href={`/ilan/${property.id}`} class="btn-card-detail">Detay</a>
-				<a href={`https://wa.me/${COMPANY_INFO.whatsapp}?text=${waMessage}`} target="_blank" rel="noopener noreferrer" class="btn-card-wa" title="WhatsApp ile Bilgi Al">
+			<div class="action-wrap">
+				<a href={`/ilan/${property.id}`} class="btn-detail-link">
+					<span>İncele</span>
+					<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+				</a>
+				<a
+					href={`https://wa.me/${COMPANY_INFO.whatsapp}?text=${waMessage}`}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="btn-wa-icon"
+					title="WhatsApp ile Hızlı Bilgi Al"
+				>
 					<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.275.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.043.072.043.419-.101.824zM12 2C6.477 2 2 6.477 2 12c0 1.891.524 3.66 1.435 5.176L2 22l4.954-1.399C8.423 21.493 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/></svg>
-					Bilgi
 				</a>
 			</div>
 		</div>
@@ -86,42 +87,48 @@ const waMessage = encodeURIComponent(`Merhaba Altan Gayrimenkul, ${property.id} 
 </article>
 
 <style>
-	.property-card {
+	.architectural-card {
 		background: #ffffff;
-		border-radius: var(--radius-md);
-		border: 1px solid var(--border);
+		border: 1px solid var(--hairline);
+		border-radius: var(--radius-sm);
 		overflow: hidden;
-		box-shadow: var(--shadow-sm);
 		display: flex;
 		flex-direction: column;
-		transition: transform 0.2s ease, box-shadow 0.2s ease;
+		transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 	}
 
-	.property-card:hover {
+	.architectural-card:hover {
 		transform: translateY(-4px);
-		box-shadow: var(--shadow-lg);
+		box-shadow: 0 16px 32px -8px rgba(12, 13, 14, 0.08);
+		border-color: rgba(12, 13, 14, 0.2);
 	}
 
-	.card-media {
+	.card-visual {
 		position: relative;
 		width: 100%;
-		height: 220px;
-		background: #e2e8f0;
+		height: 250px;
+		background: #eae9e5;
 		overflow: hidden;
 	}
 
-	.card-media img {
+	.visual-link {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	.card-visual img {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		transition: transform 0.4s ease;
+		transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 	}
 
-	.property-card:hover .card-media img {
-		transform: scale(1.05);
+	.architectural-card:hover .card-visual img {
+		transform: scale(1.04);
 	}
 
-	.card-badges {
+	.visual-tags {
 		position: absolute;
 		top: 12px;
 		left: 12px;
@@ -129,125 +136,102 @@ const waMessage = encodeURIComponent(`Merhaba Altan Gayrimenkul, ${property.id} 
 		gap: 6px;
 	}
 
-	.badge {
-		font-size: 0.75rem;
+	.status-chip {
+		font-size: 0.6875rem;
 		font-weight: 700;
-		padding: 0.25rem 0.6rem;
-		border-radius: 6px;
 		text-transform: uppercase;
-		letter-spacing: 0.04em;
-	}
-
-	.badge-for-sale {
-		background: var(--accent);
+		letter-spacing: 0.05em;
+		padding: 0.25rem 0.6rem;
+		border-radius: 2px;
 		color: #ffffff;
 	}
 
-	.badge-for-rent {
-		background: #2563eb;
-		color: #ffffff;
-	}
+	.chip-sale { background: var(--text-dark); }
+	.chip-rent { background: #1e3a8a; }
 
-	.category-badge {
-		background: rgba(15, 23, 42, 0.85);
-		color: #ffffff;
+	.category-chip {
+		background: rgba(255, 255, 255, 0.92);
 		backdrop-filter: blur(4px);
+		color: var(--text-dark);
+		padding: 0.25rem 0.55rem;
+		font-size: 0.6875rem;
+		font-weight: 700;
+		border-radius: 2px;
 	}
 
-	.property-id-pill {
+	.id-tag {
 		position: absolute;
 		bottom: 10px;
 		right: 12px;
-		background: rgba(0, 0, 0, 0.65);
+		background: rgba(12, 13, 14, 0.8);
 		color: #ffffff;
+		padding: 0.2rem 0.45rem;
 		font-size: 0.6875rem;
-		font-weight: 600;
-		padding: 0.2rem 0.5rem;
-		border-radius: 4px;
-		backdrop-filter: blur(4px);
+		border-radius: 2px;
 	}
 
-	.card-body {
-		padding: 1.25rem;
+	.card-info {
+		padding: 1.5rem;
 		display: flex;
 		flex-direction: column;
 		flex: 1;
 	}
 
-	.card-price {
-		font-size: 1.375rem;
-		font-weight: 800;
-		color: var(--primary);
-		margin-bottom: 0.5rem;
+	.location-line {
+		color: var(--text-muted);
+		font-size: 0.6875rem;
+		margin-bottom: 0.45rem;
 	}
 
 	.card-title {
-		font-size: 1rem;
+		font-size: 1.0625rem;
 		font-weight: 700;
 		color: var(--text-dark);
 		line-height: 1.35;
-		margin-bottom: 0.5rem;
+		margin-bottom: 1rem;
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
-		min-height: 2.7rem;
+		min-height: 2.85rem;
 	}
 
-	.card-location {
-		display: flex;
-		align-items: center;
-		gap: 0.35rem;
-		font-size: 0.8125rem;
-		color: var(--text-muted);
-		margin-bottom: 1rem;
+	.card-title a:hover {
+		color: var(--accent-dark);
 	}
 
-	.specs-grid {
+	/* Teknik Şerit */
+	.spec-strip {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
-		gap: 0.5rem;
-		padding: 0.75rem 0;
-		border-top: 1px dashed var(--border);
-		border-bottom: 1px dashed var(--border);
-		margin-bottom: 1rem;
-		background: #fafafa;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius-sm);
+		grid-template-columns: repeat(3, 1fr);
+		border-top: 1px solid var(--hairline);
+		border-bottom: 1px solid var(--hairline);
+		padding: 0.65rem 0;
+		margin-bottom: 1.25rem;
+		font-size: 0.6875rem;
 	}
 
-	.spec-item {
+	.spec-cell {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
-		text-align: center;
+		gap: 0.15rem;
 	}
 
-	.spec-label {
-		font-size: 0.6875rem;
+	.spec-name {
 		color: var(--text-muted);
-		font-weight: 500;
+		font-size: 0.625rem;
 	}
 
-	.spec-value {
-		font-size: 0.8125rem;
-		font-weight: 700;
+	.spec-val {
 		color: var(--text-dark);
+		font-weight: 700;
 	}
 
-	.energy-tag {
-		font-size: 0.6875rem;
-		font-weight: 800;
-		padding: 0.1rem 0.4rem;
-		border-radius: 4px;
-		color: #ffffff;
+	.highlight-cell .spec-val {
+		color: var(--accent-dark);
 	}
 
-	.energy-A { background: #16a34a; }
-	.energy-B { background: #65a30d; }
-	.energy-C { background: #ca8a04; }
-
-	.card-footer {
+	.card-bottom {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
@@ -255,47 +239,52 @@ const waMessage = encodeURIComponent(`Merhaba Altan Gayrimenkul, ${property.id} 
 		padding-top: 0.5rem;
 	}
 
-	.legal-info {
-		font-size: 0.6875rem;
-		color: var(--text-muted);
+	.price-val {
+		font-family: var(--font-display);
+		font-size: 1.35rem;
+		font-weight: 800;
+		color: var(--text-dark);
+		letter-spacing: -0.02em;
 	}
 
-	.card-actions {
+	.action-wrap {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
 	}
 
-	.btn-card-detail {
-		display: inline-block;
-		background: #f1f5f9;
-		color: var(--primary);
-		font-size: 0.8125rem;
-		font-weight: 700;
-		padding: 0.4rem 0.75rem;
-		border-radius: 6px;
-		transition: all 0.2s;
-	}
-
-	.btn-card-detail:hover {
-		background: var(--primary);
-		color: #ffffff;
-	}
-
-	.btn-card-wa {
+	.btn-detail-link {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
-		background: #25d366;
-		color: #ffffff;
+		background: var(--bg-main);
+		border: 1px solid var(--hairline);
+		color: var(--text-dark);
+		padding: 0.45rem 0.85rem;
+		border-radius: var(--radius-sm);
 		font-size: 0.8125rem;
-		font-weight: 700;
-		padding: 0.4rem 0.85rem;
-		border-radius: 6px;
-		transition: background 0.2s;
+		font-weight: 600;
+		transition: all 0.2s;
 	}
 
-	.btn-card-wa:hover {
-		background: #20ba5a;
+	.btn-detail-link:hover {
+		background: var(--text-dark);
+		color: #ffffff;
+	}
+
+	.btn-wa-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
+		background: #25d366;
+		color: #ffffff;
+		border-radius: var(--radius-sm);
+		transition: opacity 0.2s;
+	}
+
+	.btn-wa-icon:hover {
+		opacity: 0.9;
 	}
 </style>
