@@ -2,16 +2,19 @@
 interface Props {
 	title?: string;
 	description?: string;
+	/** true ise açılış/kaydırma animasyonları açılır (sadece ana sayfa) */
+	motion?: boolean;
 }
 
 const {
-	title = "Altan® Gayrimenkul | Urla & İzmir Seçkin Portföy",
-	description = "Urla ve İzmir genelinde seçkin villa, imarlı arsa ve mimari gayrimenkul danışmanlığı. Taşınmaz Ticareti Yetki Belgeli güvenilir adresiniz."
+	title = "Altan® Gayrimenkul | Urla & İzmir",
+	description = "Urla ve İzmir genelinde satılık, kiralık konut, imarlı arsa ve ticari gayrimenkul danışmanlığı.",
+	motion = false
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-motion={motion ? 'on' : undefined}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -20,11 +23,24 @@ const {
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<title>{title}</title>
-		
-		<!-- Google Fonts: Syne (Hero/Brand), Plus Jakarta Sans (Body), Space Mono (Monospaced metadata) -->
+
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&family=Syne:wght@500;700;800&display=swap" rel="stylesheet" />
+		<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+		<!-- Animasyonlar sadece ana sayfada ve "hareketi azalt" seçili değilse açılır.
+		     JS bir sebeple çalışmazsa 6 sn sonra içerik yine görünür (güvenlik ağı). -->
+		<script is:inline>
+			(function () {
+				var d = document.documentElement;
+				if (d.dataset.motion === 'on' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+					d.classList.add('js');
+					setTimeout(function () {
+						if (!window.__motionReady) d.classList.remove('js');
+					}, 6000);
+				}
+			})();
+		</script>
 	</head>
 	<body>
 		<slot />
@@ -33,24 +49,39 @@ const {
 
 <style is:global>
 	:root {
-		--bg-main: #fbfbfa;          /* Sıcak İskandinav kağıt/keten tonu */
-		--bg-card: #ffffff;
-		--bg-dark: #0c0d0e;          /* Obsidian derin koyu renk */
-		--bg-dark-surface: #16181a;
-		--text-dark: #0c0d0e;
+		/* Yeni tasarım */
+		--ink: #0a0a0b;
+		--paper: #f2f1ed;
+		--cream: #eadfce;
+		--line-dark: rgba(255, 255, 255, 0.17);
+		--line-light: rgba(10, 10, 11, 0.14);
+		--muted-light: rgba(10, 10, 11, 0.55);
+		--muted-dark: rgba(255, 255, 255, 0.6);
+		--pad: clamp(1rem, 2.2vw, 2rem);
+		--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+		/* Eski sayfalar (ilan detayı, yönetim paneli, 404) bu adları kullanıyor */
+		--primary: #0a0a0b;
+		--primary-light: #1c1d1f;
+		--accent: #b8892e;
+		--accent-hover: #96701f;
+		--accent-dark: #96701f;
+		--success: #16a34a;
+		--text-dark: #0a0a0b;
 		--text-body: #2d3135;
 		--text-muted: #6c737a;
-		--text-light-muted: #8e959d;
-		--accent: #c49738;           /* Sıcak şampanya / altın aksanı */
-		--accent-dark: #a87e24;
-		--hairline: rgba(12, 13, 14, 0.09);
-		--hairline-dark: rgba(255, 255, 255, 0.12);
-		--radius-sm: 4px;
-		--radius-md: 8px;
-		--radius-lg: 14px;
-		--font-display: 'Syne', sans-serif;
-		--font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
-		--font-mono: 'Space Mono', monospace;
+		--bg-main: #f2f1ed;
+		--bg-card: #ffffff;
+		--border: #dcdbd6;
+		--border-light: #eceae5;
+		--hairline: rgba(10, 10, 11, 0.12);
+		--radius-sm: 6px;
+		--radius-md: 10px;
+		--radius-lg: 16px;
+		--shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+		--shadow-md: 0 4px 10px -2px rgba(0, 0, 0, 0.08);
+		--shadow-lg: 0 14px 28px -6px rgba(0, 0, 0, 0.1);
+		--font-body: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	}
 
 	* {
@@ -61,23 +92,21 @@ const {
 
 	html {
 		font-family: var(--font-body);
-		background-color: var(--bg-main);
-		color: var(--text-body);
-		scroll-behavior: smooth;
+		background: var(--paper);
+		color: var(--ink);
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
+		text-rendering: optimizeLegibility;
 	}
 
 	body {
 		min-height: 100vh;
 		display: flex;
 		flex-direction: column;
-		overflow-x: hidden;
 	}
 
 	img {
 		max-width: 100%;
-		height: auto;
 		display: block;
 	}
 
@@ -98,27 +127,18 @@ const {
 		padding: 0 1.5rem;
 	}
 
-	/* Monospace Etiketler (İskandinav Mimari Tarzı) */
-	.mono-tag {
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
+	/* Kelime / harf bölme (animasyon için JS üretir) */
+	.w,
+	.ch {
+		display: inline-block;
+		overflow: hidden;
+		vertical-align: top;
+		padding-bottom: 0.14em;
+		margin-bottom: -0.14em;
 	}
-
-	/* Özel Scrollbar */
-	::-webkit-scrollbar {
-		width: 8px;
-		height: 8px;
-	}
-	::-webkit-scrollbar-track {
-		background: #f1f1ee;
-	}
-	::-webkit-scrollbar-thumb {
-		background: #c7cbd1;
-		border-radius: 4px;
-	}
-	::-webkit-scrollbar-thumb:hover {
-		background: #9aa1a9;
+	.w-in,
+	.ch-in {
+		display: inline-block;
+		will-change: transform;
 	}
 </style>

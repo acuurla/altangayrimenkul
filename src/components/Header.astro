@@ -2,242 +2,213 @@
 import { COMPANY_INFO } from '../data/properties';
 ---
 
-<header class="editorial-header">
-	<!-- Üst Mikro Bilgi Şeridi -->
-	<div class="header-ticker-bar">
-		<div class="container ticker-flex">
-			<div class="ticker-item mono-tag">
-				<span class="live-dot"></span>
-				<span>BASED IN URLA, İZMİR</span>
-			</div>
-			<div class="ticker-item mono-tag hide-mobile">
-				<span>YETKİ BELGE NO: {COMPANY_INFO.licenseNumber}</span>
-			</div>
-			<div class="ticker-item mono-tag hide-mobile">
-				<span id="liveTimeDisplay">18:52 GMT+3</span>
-			</div>
-			<div class="ticker-item mono-tag">
-				<a href={`tel:${COMPANY_INFO.phoneRaw}`} class="phone-link">
-					T: {COMPANY_INFO.phone}
-				</a>
-			</div>
-		</div>
-	</div>
-
-	<!-- Ana Gezinme Barı -->
-	<nav class="header-nav">
-		<div class="container nav-flex">
-			<!-- Logo & Marka -->
-			<a href="/" class="brand-link">
-				<span class="brand-wordmark">Altan<sup>®</sup></span>
-				<span class="brand-sub mono-tag">GAYRİMENKUL & YATIRIM</span>
-			</a>
-
-			<!-- Menü Bağlantıları -->
-			<ul class="nav-menu">
-				<li><a href="/#ilanlar" class="nav-item">Seçkin Portföy</a></li>
-				<li><a href="/#yaklasimimiz" class="nav-item">Yaklaşımımız</a></li>
-				<li><a href="/#hakkimizda" class="nav-item">Atölye & Güven</a></li>
-				<li><a href="/#iletisim" class="nav-item">İletişim</a></li>
-			</ul>
-
-			<!-- Sağ Butonlar -->
-			<div class="nav-right">
-				<a href="/admin" class="btn-admin-pill mono-tag" title="Yönetim Paneli">
-					⚙️ Panel
-				</a>
-				<a
-					href={`https://wa.me/${COMPANY_INFO.whatsapp}?text=Merhaba,%20Altan%20Gayrimenkul%20portf%C3%B6y%C3%BCn%C3%BCz%20hakk%C4%B1nda%20g%C3%B6r%C3%BC%C5%9Fmek%20istiyorum.`}
-					target="_blank"
-					rel="noopener noreferrer"
-					class="btn-contact-pill"
-				>
-					<span>WhatsApp</span>
-					<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-				</a>
-			</div>
-		</div>
-	</nav>
+<header class="site-header" id="siteHeader">
+	<a href="/" class="logo" aria-label="Altan Gayrimenkul, ana sayfa">Altan<sup>®</sup></a>
+	<button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuPanel">
+		<span class="menu-label">Menü</span>
+		<span class="menu-icon" aria-hidden="true"><i></i><i></i></span>
+	</button>
 </header>
 
+<div class="menu-panel" id="menuPanel" aria-hidden="true">
+	<nav class="menu-nav" aria-label="Ana menü">
+		<a href="/#ilanlar" data-menu-link><span>01</span>İlanlar</a>
+		<a href="/#hizmetler" data-menu-link><span>02</span>Hizmetler</a>
+		<a href="/#surec" data-menu-link><span>03</span>Çalışma Şeklimiz</a>
+		<a href="/#sss" data-menu-link><span>04</span>Sık Sorulanlar</a>
+		<a href="/#iletisim" data-menu-link><span>05</span>İletişim</a>
+	</nav>
+	<div class="menu-meta">
+		<div>
+			<small>Telefon</small>
+			<a href={`tel:${COMPANY_INFO.phoneRaw}`}>{COMPANY_INFO.phone}</a>
+		</div>
+		<div>
+			<small>Adres</small>
+			<p>{COMPANY_INFO.address}</p>
+		</div>
+		<div>
+			<small>Yetki Belge No</small>
+			<p>{COMPANY_INFO.licenseNumber}</p>
+		</div>
+		<a href="/admin" class="menu-admin">Yönetim paneli</a>
+	</div>
+</div>
+
 <script>
-	// Canlı saat göstergesi
-	function updateClock() {
-		const el = document.getElementById('liveTimeDisplay');
-		if (el) {
-			const now = new Date();
-			const hours = String(now.getHours()).padStart(2, '0');
-			const mins = String(now.getMinutes()).padStart(2, '0');
-			el.textContent = `${hours}:${mins} GMT+3`;
-		}
+	const btn = document.getElementById('menuBtn') as HTMLButtonElement | null;
+	const panel = document.getElementById('menuPanel');
+	const root = document.documentElement;
+
+	function setOpen(open: boolean) {
+		if (!btn || !panel) return;
+		btn.setAttribute('aria-expanded', String(open));
+		panel.setAttribute('aria-hidden', String(!open));
+		root.classList.toggle('menu-open', open);
+		const label = btn.querySelector('.menu-label');
+		if (label) label.textContent = open ? 'Kapat' : 'Menü';
 	}
-	updateClock();
-	setInterval(updateClock, 30000);
+
+	btn?.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+	document.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+	document.addEventListener('keydown', (e) => {
+		if (e.key === 'Escape') setOpen(false);
+	});
 </script>
 
 <style>
-	.editorial-header {
-		position: sticky;
+	.site-header {
+		position: fixed;
 		top: 0;
-		z-index: 90;
-		background: rgba(251, 251, 250, 0.94);
-		backdrop-filter: blur(12px);
-		border-bottom: 1px solid var(--hairline);
-	}
-
-	.header-ticker-bar {
-		border-bottom: 1px solid var(--hairline);
-		padding: 0.35rem 0;
-		font-size: 0.75rem;
-		color: var(--text-muted);
-	}
-
-	.ticker-flex {
+		left: 0;
+		right: 0;
+		z-index: 80;
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		flex-wrap: wrap;
+		padding: 1.1rem var(--pad);
+		color: #fff;
+		/* Koyu zeminde beyaz, açık zeminde siyah görünür */
+		mix-blend-mode: difference;
+		pointer-events: none;
 	}
 
-	.ticker-item {
-		display: flex;
-		align-items: center;
-		gap: 0.45rem;
+	.site-header > * {
+		pointer-events: auto;
 	}
 
-	.live-dot {
-		width: 7px;
-		height: 7px;
-		background: #16a34a;
-		border-radius: 50%;
-		display: inline-block;
-		box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2);
-		animation: pulseDot 2s infinite;
-	}
-
-	@keyframes pulseDot {
-		0%, 100% { opacity: 1; transform: scale(1); }
-		50% { opacity: 0.5; transform: scale(0.85); }
-	}
-
-	.phone-link {
-		color: var(--text-dark);
-		font-weight: 700;
-	}
-
-	.phone-link:hover {
-		color: var(--accent);
-	}
-
-	.header-nav {
-		padding: 1rem 0;
-	}
-
-	.nav-flex {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-	}
-
-	.brand-link {
-		display: flex;
-		align-items: baseline;
-		gap: 0.75rem;
-	}
-
-	.brand-wordmark {
-		font-family: var(--font-display);
-		font-size: 2.15rem;
-		font-weight: 800;
-		letter-spacing: -0.04em;
-		color: var(--text-dark);
+	.logo {
+		font-size: 1.15rem;
+		font-weight: 600;
+		letter-spacing: -0.03em;
 		line-height: 1;
 	}
 
-	.brand-wordmark sup {
-		font-size: 0.95rem;
-		font-weight: 600;
-		color: var(--accent);
+	.logo sup {
+		font-size: 0.55em;
 		margin-left: 1px;
 	}
 
-	.brand-sub {
-		color: var(--text-muted);
-		font-size: 0.6875rem;
-		border-left: 1px solid var(--hairline);
-		padding-left: 0.75rem;
-	}
-
-	.nav-menu {
-		display: flex;
-		list-style: none;
-		gap: 2.25rem;
-		align-items: center;
-	}
-
-	.nav-item {
-		font-size: 0.9375rem;
-		font-weight: 500;
-		color: var(--text-dark);
-		transition: color 0.2s;
-		position: relative;
-	}
-
-	.nav-item:hover {
-		color: var(--accent);
-	}
-
-	.nav-right {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	.btn-admin-pill {
-		border: 1px solid var(--hairline);
-		background: #ffffff;
-		padding: 0.45rem 0.85rem;
-		border-radius: 9999px;
-		font-size: 0.75rem;
-		color: var(--text-muted);
-		transition: all 0.2s;
-	}
-
-	.btn-admin-pill:hover {
-		border-color: var(--text-dark);
-		color: var(--text-dark);
-	}
-
-	.btn-contact-pill {
+	.menu-btn {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.45rem;
-		background: var(--text-dark);
-		color: #ffffff;
-		padding: 0.5rem 1.15rem;
-		border-radius: 9999px;
-		font-size: 0.875rem;
-		font-weight: 600;
-		transition: all 0.2s ease;
+		gap: 0.6rem;
+		background: none;
+		border: 0;
+		color: inherit;
+		font-size: 0.95rem;
+		font-weight: 500;
+		padding: 0.25rem 0;
 	}
 
-	.btn-contact-pill:hover {
-		background: var(--accent);
-		transform: translateY(-1px);
+	.menu-icon {
+		position: relative;
+		width: 22px;
+		height: 22px;
+		border: 1px solid currentColor;
+		border-radius: 3px;
+		display: inline-block;
 	}
 
-	@media (max-width: 900px) {
-		.hide-mobile {
-			display: none;
+	.menu-icon i {
+		position: absolute;
+		left: 5px;
+		right: 5px;
+		height: 1px;
+		background: currentColor;
+		transition: transform 0.5s var(--ease-out), top 0.5s var(--ease-out);
+	}
+	.menu-icon i:nth-child(1) { top: 7px; }
+	.menu-icon i:nth-child(2) { top: 13px; }
+
+	:global(html.menu-open) .menu-icon i:nth-child(1) { top: 10px; transform: rotate(45deg); }
+	:global(html.menu-open) .menu-icon i:nth-child(2) { top: 10px; transform: rotate(-45deg); }
+
+	/* Tam ekran menü */
+	.menu-panel {
+		position: fixed;
+		inset: 0;
+		z-index: 70;
+		background: var(--ink);
+		color: #fff;
+		display: grid;
+		grid-template-columns: 1.4fr 1fr;
+		gap: 3rem;
+		padding: 6rem var(--pad) 2.5rem;
+		clip-path: inset(0 0 100% 0);
+		visibility: hidden;
+		transition: clip-path 0.9s var(--ease-out), visibility 0s linear 0.9s;
+	}
+
+	:global(html.menu-open) .menu-panel {
+		clip-path: inset(0 0 0 0);
+		visibility: visible;
+		transition: clip-path 0.9s var(--ease-out), visibility 0s;
+	}
+
+	:global(html.menu-open) {
+		overflow: hidden;
+	}
+
+	.menu-nav {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 0.2rem;
+	}
+
+	.menu-nav a {
+		display: flex;
+		align-items: baseline;
+		gap: 1.2rem;
+		font-size: clamp(2.2rem, 6vw, 5.5rem);
+		font-weight: 500;
+		letter-spacing: -0.04em;
+		line-height: 1.05;
+		transition: opacity 0.3s, transform 0.5s var(--ease-out);
+	}
+
+	.menu-nav a span {
+		font-size: 0.9rem;
+		font-weight: 400;
+		letter-spacing: 0;
+		color: var(--muted-dark);
+		min-width: 1.6rem;
+	}
+
+	.menu-nav:hover a { opacity: 0.35; }
+	.menu-nav a:hover { opacity: 1; transform: translateX(0.6rem); }
+
+	.menu-meta {
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		gap: 1.6rem;
+		font-size: 1rem;
+	}
+
+	.menu-meta small {
+		display: block;
+		color: var(--muted-dark);
+		font-size: 0.8rem;
+		margin-bottom: 0.25rem;
+	}
+
+	.menu-admin {
+		color: var(--muted-dark);
+		font-size: 0.85rem;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	@media (max-width: 800px) {
+		.menu-panel {
+			grid-template-columns: 1fr;
+			gap: 2rem;
+			overflow-y: auto;
 		}
-		.nav-menu {
-			display: none;
-		}
-		.brand-sub {
-			display: none;
-		}
-		.brand-wordmark {
-			font-size: 1.75rem;
+		.menu-meta {
+			justify-content: flex-start;
 		}
 	}
 </style>

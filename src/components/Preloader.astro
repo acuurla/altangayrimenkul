@@ -1,0 +1,42 @@
+---
+---
+
+<!-- Açılış perdesi: sadece ana sayfada ve JS açıkken (html.js) görünür -->
+<div class="preloader" aria-hidden="true">
+	<span class="pl-word">Altan<sup>®</sup></span>
+</div>
+
+<style>
+	.preloader {
+		display: none;
+		position: fixed;
+		inset: 0;
+		z-index: 1000;
+		background: var(--paper);
+		color: var(--ink);
+		will-change: transform;
+	}
+
+	:global(html.js) .preloader {
+		display: block;
+	}
+
+	.pl-word {
+		position: absolute;
+		left: var(--pad);
+		top: 38%;
+		font-size: clamp(4.5rem, 13vw, 15rem);
+		font-weight: 600;
+		letter-spacing: -0.055em;
+		line-height: 0.9;
+		opacity: 0;
+	}
+
+	.pl-word sup {
+		font-size: 0.22em;
+		vertical-align: top;
+		margin-left: 0.05em;
+		position: relative;
+		top: 0.3em;
+	}
+</style>
